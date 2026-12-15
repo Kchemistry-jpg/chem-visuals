@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>デュマ法による分子量の測定（ヘキサン）｜高校化学アニメーション教材</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+        /* 数式・化学式のインライン表示崩れ防止 */
+        .chem-inline {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            white-space: nowrap;
+            font-weight: 600;
+            color: #0f172a;
+        }
+        /* 分数表示用スタイル */
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 3px;
+            font-size: 0.9em;
+            line-height: 1.15;
+        }
+        .frac-top {
+            border-bottom: 1.5px solid #1e293b;
+            padding: 0 4px 2px;
+        }
+        .frac-bottom {
+            padding: 2px 4px 0;
+        }
+        /* スライダーの共通デザイン */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 7px;
+            border-radius: 9999px;
+            background: #cbd5e1;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        .tab-active {
+            background-color: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+        }
+        .tab-inactive {
+            background-color: #ffffff;
+            color: #475569;
+            border-color: #cbd5e1;
+        }
+        .tab-inactive:hover {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .step-pill-active {
+            background-color: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+        .step-pill-inactive {
+            background-color: #f8fafc;
+            color: #475569;
+            border-color: #cbd5e1;
+        }
+        .step-pill-inactive:hover {
+            background-color: #eff6ff;
+            border-color: #93c5fd;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- トップタイトル＆シリーズナビゲーション -->
+    <header class="bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="bg-blue-600 text-white text-xs font-bold px-2.5 py-1 rounded">高校化学アニメーション教材</span>
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-900">デュマ法による分子量の測定（ヘキサン）</h1>
+                </div>
+                <span class="text-xs text-slate-500 font-medium">第Ⅰ章 物質の状態｜第2節 気体の性質（実験2）</span>
+            </div>
+
+            <!-- 学習モード切替タブ -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button id="tab-flow" onclick="switchMode('flow')" class="tab-active py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center whitespace-nowrap overflow-hidden text-ellipsis">
+                    ① 実験手順とフラスコ内の粒子変化
+                </button>
+                <button id="tab-correction" onclick="switchMode('correction')" class="tab-inactive py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center whitespace-nowrap overflow-hidden text-ellipsis">
+                    ② 空気の追い出し補正（誤差の視覚化）
+                </button>
+                <button id="tab-simulator" onclick="switchMode('simulator')" class="tab-inactive py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center whitespace-nowrap overflow-hidden text-ellipsis">
+                    ③ 実験条件シミュレーター（測定値計算）
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインワークスペース -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-5 space-y-5">
+
+        <!-- 1. 操作・パラメータ設定パネル -->
+        <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5">
+            <h2 class="text-sm font-bold text-slate-700 border-b border-slate-100 pb-2 mb-4 flex flex-wrap items-center justify-between gap-2">
+                <span id="panel-title">🧪 実験ステップの操作（手順 ① 〜 ⑥）</span>
+                <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded border border-blue-200">
+                    試薬：ヘキサン C<sub>6</sub>H<sub>14</sub>（理論分子量 86.0 / 沸点 68.7℃）
+                </span>
+            </h2>
+
+            <!-- モード①：ステップ選択バー -->
+            <div id="controls-flow" class="space-y-4">
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+                    <button onclick="selectStep(1)" id="step-btn-1" class="step-pill-active px-2.5 py-2 rounded-lg border text-xs font-bold text-left transition">
+                        <div class="text-[10px] opacity-80">手順 ①</div>
+                        <div>空フラスコ測定 w<sub>1</sub></div>
+                    </button>
+                    <button onclick="selectStep(2)" id="step-btn-2" class="step-pill-inactive px-2.5 py-2 rounded-lg border text-xs font-bold text-left transition">
+                        <div class="text-[10px] opacity-80">手順 ②</div>
+                        <div>ヘキサン約2mL注入</div>
+                    </button>
+                    <button onclick="selectStep(3)" id="step-btn-3" class="step-pill-inactive px-2.5 py-2 rounded-lg border text-xs font-bold text-left transition">
+                        <div class="text-[10px] opacity-80">手順 ③④</div>
+                        <div>湯浴加熱（完全蒸発）</div>
+                    </button>
+                    <button onclick="selectStep(4)" id="step-btn-4" class="step-pill-inactive px-2.5 py-2 rounded-lg border text-xs font-bold text-left transition">
+                        <div class="text-[10px] opacity-80">手順 ⑤</div>
+                        <div>流水冷却（凝縮）</div>
+                    </button>
+                    <button onclick="selectStep(5)" id="step-btn-5" class="step-pill-inactive px-2.5 py-2 rounded-lg border text-xs font-bold text-left transition">
+                        <div class="text-[10px] opacity-80">手順 ⑥</div>
+                        <div>室温放置・測定 w<sub>2</sub></div>
+                    </button>
+                    <button onclick="selectStep(6)" id="step-btn-6" class="step-pill-inactive px-2.5 py-2 rounded-lg border text-xs font-bold text-left transition">
+                        <div class="text-[10px] opacity-80">手順 ⑦</div>
+                        <div>水で体積測定 V</div>
+                    </button>
+                </div>
+
+                <!-- 自動再生バー -->
+                <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="btn-auto-flow" onclick="toggleAutoFlow()" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+                            ▶ 手順 ①→⑦ を連続再生
+                        </button>
+                        <button onclick="prevStep()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold text-xs sm:text-sm transition">
+                            ◀ 前の手順
+                        </button>
+                        <button onclick="nextStep()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold text-xs sm:text-sm transition">
+                            次の手順 ▶
+                        </button>
+                    </div>
+                    <div class="text-xs text-slate-500">
+                        ※ どの手順のときに<strong>どの物理量（w<sub>1</sub>, T, P, w<sub>2</sub>, V）</strong>を測定するかに注目しましょう
+                    </div>
+                </div>
+            </div>
+
+            <!-- モード②：補正の仕組み比較コントロール -->
+            <div id="controls-correction" class="hidden space-y-4">
+                <div class="bg-amber-50 border border-amber-200 rounded-lg p-3.5 text-xs sm:text-sm text-slate-800 leading-relaxed">
+                    <strong>なぜ補正なしだと分子量が小さく（約73〜78）出てしまうのか？</strong><br>
+                    手順①（空フラスコ測定 <span class="chem-inline">w<sub>1</sub></span>）と手順⑥（冷却後測定 <span class="chem-inline">w<sub>2</sub></span>）のフラスコ内部を並べて比較すると、<strong>室温で蒸発しているヘキサン蒸気の分圧（飽和蒸気圧）の分だけ、手順⑥のフラスコから空気が追い出されている</strong>ことがわかります！
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="text-xs sm:text-sm font-bold text-slate-800">実験室の室温 <i>t</i><sub>室</sub></span>
+                            <span class="text-sm font-bold text-blue-600"><span id="corr-disp-troom">20</span> ℃（蒸気圧 <span id="corr-disp-pvap">16.2</span> kPa）</span>
+                        </div>
+                        <input type="range" id="corr-range-troom" min="10" max="30" step="5" value="20" class="w-full mb-2" oninput="updateCorrParams()">
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="setCorrRoomTemp(10)" class="px-2 py-1 text-xs bg-white border border-slate-300 rounded hover:bg-blue-50 font-medium">10℃ (冬: 10.1 kPa)</button>
+                            <button onclick="setCorrRoomTemp(20)" class="px-2 py-1 text-xs bg-white border border-slate-300 rounded hover:bg-blue-50 font-medium">20℃ (標準: 16.2 kPa)</button>
+                            <button onclick="setCorrRoomTemp(30)" class="px-2 py-1 text-xs bg-white border border-slate-300 rounded hover:bg-blue-50 font-medium">30℃ (夏: 25.0 kPa)</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200 flex flex-col justify-center">
+                        <div class="text-xs font-bold text-slate-700 mb-2">表示切替（天びんに載っている中身の内訳）</div>
+                        <div class="flex flex-wrap gap-2">
+                            <button id="btn-corr-uncorrected" onclick="setCorrView(false)" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold shadow-sm">
+                                補正なし（w<sub>2</sub> − w<sub>1</sub> のまま計算）
+                            </button>
+                            <button id="btn-corr-corrected" onclick="setCorrView(true)" class="px-3 py-1.5 rounded-lg bg-white text-slate-700 border border-slate-300 text-xs font-bold hover:bg-emerald-50">
+                                補正あり（追い出された空気 w<sub>a</sub> を加算）
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- モード③：実験条件シミュレーター -->
+            <div id="controls-simulator" class="hidden space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span>フラスコ体積 <i>V</i></span>
+                            <span class="text-blue-600"><span id="sim-disp-v">265</span> mL</span>
+                        </div>
+                        <input type="range" id="sim-range-v" min="200" max="350" step="5" value="265" class="w-full" oninput="updateSimulator()">
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span>湯浴の温度 <i>t</i><sub>湯</sub></span>
+                            <span class="text-rose-600"><span id="sim-disp-tbath">90</span> ℃</span>
+                        </div>
+                        <input type="range" id="sim-range-tbath" min="75" max="98" step="1" value="90" class="w-full" oninput="updateSimulator()">
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span>実験室の室温 <i>t</i><sub>室</sub></span>
+                            <span class="text-emerald-600"><span id="sim-disp-troom">20</span> ℃</span>
+                        </div>
+                        <input type="range" id="sim-range-troom" min="10" max="30" step="1" value="20" class="w-full" oninput="updateSimulator()">
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span>大気圧 <i>P</i></span>
+                            <span class="text-purple-600"><span id="sim-disp-p">1.013</span> ×10<sup>5</sup> Pa</span>
+                        </div>
+                        <input type="range" id="sim-range-p" min="0.980" max="1.030" step="0.001" value="1.013" class="w-full" oninput="updateSimulator()">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. アニメーション画面 ＆ 測定データ・計算ボード -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- 左側：フラスコ内部アニメーションキャンバス (7/12) -->
+            <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                <div class="px-4 py-2.5 bg-slate-800 text-white flex justify-between items-center text-xs">
+                    <span class="font-bold" id="canvas-header-title">🔬 丸底フラスコ内の状態と分子モデル</span>
+                    <span id="canvas-header-badge" class="text-amber-300 font-semibold">手順 ①：乾燥した空フラスコの質量測定</span>
+                </div>
+
+                <!-- 描画キャンバス -->
+                <div class="relative w-full h-[360px] sm:h-[400px] bg-slate-950">
+                    <canvas id="expCanvas" class="w-full h-full block"></canvas>
+                </div>
+
+                <!-- 凡例フッター -->
+                <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                    <div class="flex flex-wrap items-center gap-4">
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span> ヘキサン気体分子（C<sub>6</sub>H<sub>14</sub>）</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3.5 h-2 rounded bg-amber-500/80 border border-amber-300 inline-block"></span> 液体ヘキサン</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-400 inline-block"></span> 空気分子（N<sub>2</sub>, O<sub>2</sub>：平均分子量 28.8）</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右側：測定データ＆ステップ解説・計算パネル (5/12) -->
+            <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col justify-between space-y-4">
+                <!-- モード①用：現在ステップの詳細解説＆記録表 -->
+                <div id="side-flow" class="space-y-4">
+                    <div class="bg-blue-50/80 border border-blue-200 rounded-lg p-3.5">
+                        <div class="text-xs font-bold text-blue-700 mb-1" id="step-detail-tag">手順 ① のポイント</div>
+                        <h3 class="text-base font-bold text-slate-900 mb-1.5" id="step-detail-title">乾燥した丸底フラスコ＋アルミ箔の質量 w₁ を測る</h3>
+                        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed" id="step-detail-desc">
+                            このときフラスコ内部には<strong>室温・大気圧の空気</strong>が満たされています。したがって、<span class="chem-inline">w<sub>1</sub></span> は「ガラス＋アルミ箔の質量」に「フラスコ内の空気の質量」を加えた値です。
+                        </p>
+                    </div>
+
+                    <!-- 実験記録テーブル -->
+                    <div>
+                        <div class="text-xs font-bold text-slate-700 mb-1.5">📋 測定データの記録（ステップ進行で確定）</div>
+                        <table class="w-full text-xs border-collapse border border-slate-200 rounded-lg overflow-hidden">
+                            <thead class="bg-slate-100 text-slate-700">
+                                <tr>
+                                    <th class="border border-slate-200 py-1.5 px-2 text-left">測定項目</th>
+                                    <th class="border border-slate-200 py-1.5 px-2 text-center">測定タイミング</th>
+                                    <th class="border border-slate-200 py-1.5 px-2 text-right">測定値</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 font-mono">
+                                <tr id="row-w1" class="bg-blue-50/50">
+                                    <td class="border border-slate-200 py-1.5 px-2 font-sans font-semibold">空フラスコ質量 w<sub>1</sub></td>
+                                    <td class="border border-slate-200 py-1.5 px-2 text-center font-sans">手順 ①</td>
+                                    <td class="border border-slate-200 py-1.5 px-2 text-right font-bold text-slate-900" id="val-w1">118.38 g</td>
+                                </tr>
+                                <tr id="row-tp">
+                                    <td class="border border-slate-200 py-1.5 px-2 font-sans font-semibold">湯温 t / 大気圧 P</td>
+                                    <td class="border border-slate-200 py-1.5 px-2 text-center font-sans">手順 ④</td>
+                                    <td class="border border-slate-200 py-1.5 px-2 text-right font-bold text-slate-400" id="val-tp">未測定</td>
+                                </tr>
+                                <tr id="row-w2">
+                                    <td class="border border-slate-200 py-1.5 px-2 font-sans font-semibold">冷却後質量 w<sub>2</sub></td>
+                                    <td class="border border-slate-200 py-1.5 px-2 text-center font-sans">手順 ⑥</td>
+                                    <td class="border border-slate-200 py-1.5 px-2 text-right font-bold text-slate-400" id="val-w2">未測定</td>
+                                </tr>
+                                <tr id="row-v">
+                                    <td class="border border-slate-200 py-1.5 px-2 font-sans font-semibold">フラスコ体積 V</td>
+                                    <td class="border border-slate-200 py-1.5 px-2 text-center font-sans">手順 ⑦</td>
+                                    <td class="border border-slate-200 py-1.5 px-2 text-right font-bold text-slate-400" id="val-v">未測定</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- モード②＆③共通：分子量計算比較ボード -->
+                <div id="side-calc" class="hidden space-y-3">
+                    <div class="text-xs font-bold text-slate-700 border-b border-slate-200 pb-1.5">
+                        🧮 測定結果の比較（補正前 vs 補正後）
+                    </div>
+
+                    <!-- 補正なしの計算カード -->
+                    <div class="bg-rose-50/70 border border-rose-200 rounded-lg p-3 space-y-1">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold text-rose-900">① 補正なし（見かけの質量 w<sub>2</sub> − w<sub>1</sub> を使用）</span>
+                            <span class="text-sm font-mono font-bold text-rose-700">M = <span id="calc-m-raw">73.8</span></span>
+                        </div>
+                        <div class="text-[11px] text-slate-600 font-mono">
+                            見かけの質量 w<sub>見かけ</sub> = w<sub>2</sub> − w<sub>1</sub> = <span id="calc-w-raw">0.648</span> g
+                        </div>
+                        <div class="text-[11px] text-rose-800">
+                            → 理論値 <strong>86.0</strong> より約 <span id="calc-err-pct">14</span>% 小さく算出される！
+                        </div>
+                    </div>
+
+                    <!-- 追い出された空気の計算カード -->
+                    <div class="bg-amber-50/80 border border-amber-200 rounded-lg p-3 space-y-1">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold text-amber-950">② 追い出された空気の質量 w<sub>a</sub> の算出</span>
+                            <span class="text-xs font-mono font-bold text-amber-800">+ <span id="calc-w-air">0.107</span> g</span>
+                        </div>
+                        <div class="text-[11px] text-slate-700 leading-snug">
+                            室温 <span id="calc-troom-txt">20</span>℃ でのヘキサン飽和蒸気圧 <span class="chem-inline"><i>p</i><sub>vap</sub> = <span id="calc-pvap-txt">16.2</span> kPa</span> 分だけ空気が追い出されているため、平均分子量 <span class="chem-inline">28.8</span> を用いて状態方程式から <span class="chem-inline">w<sub>a</sub></span> を求めます。
+                        </div>
+                    </div>
+
+                    <!-- 補正後の計算カード -->
+                    <div class="bg-emerald-50/80 border border-emerald-300 rounded-lg p-3 space-y-1">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold text-emerald-950">③ 補正後の真の分子量（w = w<sub>2</sub> − w<sub>1</sub> + w<sub>a</sub>）</span>
+                            <span class="text-base font-mono font-bold text-emerald-700">M = <span id="calc-m-corr">86.0</span></span>
+                        </div>
+                        <div class="text-[11px] text-slate-600 font-mono">
+                            真のヘキサン質量 w = <span id="calc-w-raw2">0.648</span> + <span id="calc-w-air2">0.107</span> = <span id="calc-w-true">0.755</span> g
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 共通の状態方程式リファレンス -->
+                <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 flex items-center justify-center gap-4 text-xs sm:text-sm font-semibold text-slate-800">
+                    <span>状態方程式：</span>
+                    <span class="inline-flex items-center">
+                        <i>M</i>&nbsp;=&nbsp;
+                        <span class="frac">
+                            <span class="frac-top"><i>w</i> <i>R</i> <i>T</i></span>
+                            <span class="frac-bottom"><i>P</i> <i>V</i></span>
+                        </span>
+                    </span>
+                    <span class="text-[11px] text-slate-500 font-normal">（<i>R</i> = 8.31 × 10<sup>3</sup> Pa·L/(K·mol)）</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. この実験の解説と補正の導出式 -->
+        <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 border-b border-slate-200 pb-2.5 mb-4">
+                📖 デュマ法の原理と「空気の追い出し補正」の導出
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-700 leading-relaxed">
+                <!-- 左側：実験の原理 -->
+                <div class="space-y-3">
+                    <div class="bg-blue-50/70 border border-blue-200 rounded-lg p-3.5">
+                        <div class="font-bold text-blue-900 mb-1">1. 高温（手順④）における気体の状態方程式</div>
+                        <p class="text-xs sm:text-sm mb-2">
+                            ヘキサン（沸点 <span class="chem-inline">68.7℃</span>）を <span class="chem-inline">90℃</span> 付近の湯浴で加熱すると、すべて気体となり、余分な蒸気と元の空気はアルミ箔の小さな穴から外へ押し出されます。この瞬間、フラスコ内の気体について以下が成り立ちます。
+                        </p>
+                        <ul class="text-xs space-y-1 text-slate-800 bg-white p-2.5 rounded border border-blue-100">
+                            <li>・<strong>圧力 <span class="chem-inline"><i>P</i></span></strong>：穴が開いているため<strong>大気圧 <span class="chem-inline"><i>P</i></span></strong> と等しい</li>
+                            <li>・<strong>体積 <span class="chem-inline"><i>V</i></span></strong>：丸底フラスコの<strong>内容積 <span class="chem-inline"><i>V</i></span></strong> と等しい</li>
+                            <li>・<strong>温度 <span class="chem-inline"><i>T</i></span></strong>：湯浴の温度 <span class="chem-inline">(273 + <i>t</i><sub>湯</sub>) [K]</span> と等しい</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-3.5">
+                        <div class="font-bold text-slate-900 mb-1">2. なぜピンホール（小さな穴）をあけるのか？</div>
+                        <p class="text-xs sm:text-sm">
+                            密閉すると加熱時に内圧が急上昇してフラスコが破裂する危険があるほか、余分なヘキサン蒸気や元の空気を外へ逃がして「フラスコ内を大気圧・温度 <span class="chem-inline"><i>T</i></span> のヘキサン蒸気だけで満たす」ために針穴をあけています。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 右側：補正の式と理由 -->
+                <div class="bg-amber-50/60 border border-amber-200 rounded-lg p-3.5 sm:p-4 space-y-2.5">
+                    <div class="font-bold text-amber-950 border-b border-amber-200/80 pb-1.5">
+                        💡 なぜ補正が必要なのか？（w<sub>2</sub> − w<sub>1</sub> の落とし穴）
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-700">
+                        手順①の質量 <span class="chem-inline">w<sub>1</sub></span> と手順⑥の質量 <span class="chem-inline">w<sub>2</sub></span> の内訳を比べると、次の違いがあります。
+                    </p>
+                    <div class="bg-white p-3 rounded border border-amber-200 text-xs space-y-1.5 font-medium text-slate-800">
+                        <div>・<strong>手順① <span class="chem-inline">w<sub>1</sub></span></strong> ＝ 容器 ＋ <span class="text-blue-700 font-bold">全容積 <i>V</i> 分の空気（分圧 <i>P</i>）</span></div>
+                        <div>・<strong>手順⑥ <span class="chem-inline">w<sub>2</sub></span></strong> ＝ 容器 ＋ 液体ヘキサン ＋ 蒸気ヘキサン（分圧 <i>p</i><sub>vap</sub>）＋ <span class="text-rose-700 font-bold">残った空気（分圧 <i>P</i> − <i>p</i><sub>vap</sub>）</span></div>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-700">
+                        したがって、単純に <span class="chem-inline">w<sub>2</sub> &minus; w<sub>1</sub></span> を計算すると、室温で蒸発しているヘキサンの分圧 <span class="chem-inline"><i>p</i><sub>vap</sub></span> に相当する空気の質量 <span class="chem-inline">w<sub>a</sub></span> だけ軽く測定されてしまいます。
+                    </p>
+                    <div class="bg-white px-3 py-2 rounded border border-amber-200 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs sm:text-sm font-semibold text-slate-900">
+                        <span class="inline-flex items-center">
+                            <i>w</i><sub>a</sub>&nbsp;=&nbsp;
+                            <span class="frac">
+                                <span class="frac-top"><i>p</i><sub>vap</sub> <i>V</i> &times; 28.8</span>
+                                <span class="frac-bottom"><i>R</i> <i>T</i><sub>室</sub></span>
+                            </span>
+                        </span>
+                        <span>→</span>
+                        <span class="chem-inline"><i>w</i><sub>真</sub> = (<i>w</i><sub>2</sub> &minus; <i>w</i><sub>1</sub>) + <i>w</i><sub>a</sub></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400 tracking-wide">
+        ChemVisuals — 高校化学シミュレーション
+    </footer>
+
+    <script>
+        /**
+         * デュマ法による分子量の測定（試薬：ヘキサン C6H14, M = 86.0）
+         * 実験手順の粒子アニメーション、空気追い出し補正の比較、測定値シミュレーター
+         */
+        const canvas = document.getElementById('expCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // ヘキサンの温度別飽和蒸気圧データ [kPa]（アントワン式近似）
+        const HEXANE_VP = {
+            10: 10.1, 11: 10.6, 12: 11.2, 13: 11.7, 14: 12.3,
+            15: 12.9, 16: 13.5, 17: 14.1, 18: 14.8, 19: 15.5,
+            20: 16.2, 21: 16.9, 22: 17.7, 23: 18.5, 24: 19.3,
+            25: 20.2, 26: 21.1, 27: 22.0, 28: 22.9, 29: 23.9,
+            30: 25.0
+        };
+
+        const R_CONST = 8.31e3; // Pa・L/(K・mol)
+        const M_HEXANE = 86.0;  // C6H14 理論分子量
+        const M_AIR = 28.8;     // 空気の平均分子量
+
+        // アプリ状態
+        let currentMode = 'flow'; // 'flow' | 'correction' | 'simulator'
+        let currentStep = 1;      // 1..6
+        let autoFlowTimer = null;
+        let showCorrected = false;
+        let corrRoomTemp = 20;
+
+        // 粒子リスト（アニメーション用）
+        let particles = [];
+        let lastTime = performance.now();
+
+        // ステップ解説データ
+        const STEP_DATA = {
+            1: {
+                tag: '手順 ① のポイント',
+                title: '乾燥した丸底フラスコ＋アルミ箔の質量 w₁ を測る',
+                badge: '手順 ①：空フラスコの質量測定（内部は空気のみ）',
+                desc: '十分に乾燥させた丸底フラスコに針穴をあけたアルミ箔をかぶせ、全体の質量 w₁ を電子天びんで測定します。このときフラスコ内には「室温・大気圧の空気」が入っています。'
+            },
+            2: {
+                tag: '手順 ② のポイント',
+                title: 'ヘキサン約 2 mL をフラスコに入れ、アルミ箔をかぶせる',
+                badge: '手順 ②：揮発性液体（ヘキサン C₆H₁₄）の注入',
+                desc: 'フラスコ内をすべてヘキサン蒸気で満たすのに十分な量（約 2 mL）の液体ヘキサンを入れます。ヘキサンは揮発性が高いため、室温でも一部がすでに蒸発し始めています。'
+            },
+            3: {
+                tag: '手順 ③・④ のポイント（最重要！）',
+                title: '沸点（68.7℃）以上の湯浴で加熱し、完全に蒸発させる',
+                badge: '手順 ③④：湯浴加熱（t = 90℃, 圧力 P = 大気圧）',
+                desc: '90℃付近の湯に浸すとヘキサンは激しく沸騰し、元の空気と余分なヘキサン蒸気を針穴から外へ追い出します。液体が完全になくなった瞬間、フラスコ内は「温度 T、圧力 P（大気圧）、体積 V の純粋なヘキサン蒸気」で満たされます。ここで水温 t と大気圧 P を記録します！'
+            },
+            4: {
+                tag: '手順 ⑤ のポイント',
+                title: '湯浴から取り出し、流水で冷却してヘキサンを凝縮させる',
+                badge: '手順 ⑤：冷却による凝縮（穴から空気が流入）',
+                desc: 'フラスコを冷却すると中のヘキサン蒸気が冷えて液体に戻り（凝縮し）、内圧が下がるため針穴から外の空気がフラスコ内へ流入します。'
+            },
+            5: {
+                tag: '手順 ⑥ のポイント（誤差の発生源）',
+                title: '水滴をふき取り室温に戻して、全体の質量 w₂ を測る',
+                badge: '手順 ⑥：冷却後の質量 w₂ 測定（蒸気圧分の空気が不足！）',
+                desc: '室温に戻ったフラスコ全体の質量 w₂ を測ります。このときフラスコ内では凝縮した液体ヘキサンの一部が室温の飽和蒸気圧分だけ蒸発しており、その分だけ手順①よりも空気が追い出された状態になっています。'
+            },
+            6: {
+                tag: '手順 ⑦ のポイント',
+                title: 'フラスコに水を満たし、メスシリンダーで内容積 V を測る',
+                badge: '手順 ⑦：内容積 V の測定 → 状態方程式で分子量算出',
+                desc: 'フラスコ内のヘキサンを除いた後、満水にして水の体積をメスシリンダーで測り、気体が占めていた体積 V [L] とします。これで P, V, T, w がすべてそろいます。'
+            }
+        };
+
+        // キャンバスリサイズ
+        function resizeCanvas() {
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        // モード切替
+        function switchMode(mode) {
+            currentMode = mode;
+            stopAutoFlow();
+
+            ['flow', 'correction', 'simulator'].forEach(m => {
+                const el = document.getElementById('tab-' + m);
+                el.className = (m === mode)
+                    ? 'tab-active py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center whitespace-nowrap overflow-hidden text-ellipsis'
+                    : 'tab-inactive py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center whitespace-nowrap overflow-hidden text-ellipsis';
+            });
+
+            document.getElementById('controls-flow').classList.toggle('hidden', mode !== 'flow');
+            document.getElementById('controls-correction').classList.toggle('hidden', mode !== 'correction');
+            document.getElementById('controls-simulator').classList.toggle('hidden', mode !== 'simulator');
+
+            document.getElementById('side-flow').classList.toggle('hidden', mode !== 'flow');
+            document.getElementById('side-calc').classList.toggle('hidden', mode === 'flow');
+
+            const panelTitle = document.getElementById('panel-title');
+            const headerTitle = document.getElementById('canvas-header-title');
+            const headerBadge = document.getElementById('canvas-header-badge');
+
+            if (mode === 'flow') {
+                panelTitle.textContent = '🧪 実験ステップの操作（手順 ① 〜 ⑦）';
+                headerTitle.textContent = '🔬 丸底フラスコ内の状態と分子モデル';
+                selectStep(currentStep);
+            } else if (mode === 'correction') {
+                panelTitle.textContent = '⚖️ 空気の追い出し補正の比較設定';
+                headerTitle.textContent = '⚖️ 手順①（w₁）と手順⑥（w₂）のフラスコ内部比較';
+                headerBadge.textContent = '室温のヘキサン蒸気圧分だけ空気が押し出されている！';
+                updateCorrParams();
+            } else {
+                panelTitle.textContent = '🎛️ 実験条件パラメータの設定（自由シミュレーション）';
+                headerTitle.textContent = '📊 実験条件と分子量のシミュレーション';
+                headerBadge.textContent = 'スライダーを動かして誤差の変化を確認';
+                updateSimulator();
+            }
+        }
+
+        // 手順選択（モード①）
+        function selectStep(step) {
+            currentStep = step;
+            for (let i = 1; i <= 6; i++) {
+                const btn = document.getElementById('step-btn-' + i);
+                btn.className = (i === step)
+                    ? 'step-pill-active px-2.5 py-2 rounded-lg border text-xs font-bold text-left transition'
+                    : 'step-pill-inactive px-2.5 py-2 rounded-lg border text-xs font-bold text-left transition';
+            }
+
+            const info = STEP_DATA[step];
+            document.getElementById('step-detail-tag').textContent = info.tag;
+            document.getElementById('step-detail-title').textContent = info.title;
+            document.getElementById('step-detail-desc').textContent = info.desc;
+            document.getElementById('canvas-header-badge').textContent = info.badge;
+
+            // 記録表の進捗表示更新
+            updateRecordTable(step);
+            rebuildParticlesForStep(step);
+        }
+
+        function updateRecordTable(step) {
+            const tpEl = document.getElementById('val-tp');
+            const w2El = document.getElementById('val-w2');
+            const vEl = document.getElementById('val-v');
+
+            if (step >= 3) {
+                tpEl.textContent = '90.0℃ / 1.013×10⁵ Pa';
+                tpEl.className = 'border border-slate-200 py-1.5 px-2 text-right font-bold text-slate-900';
+            } else {
+                tpEl.textContent = '未測定';
+                tpEl.className = 'border border-slate-200 py-1.5 px-2 text-right font-bold text-slate-400';
+            }
+
+            if (step >= 5) {
+                w2El.textContent = '119.03 g';
+                w2El.className = 'border border-slate-200 py-1.5 px-2 text-right font-bold text-slate-900';
+            } else {
+                w2El.textContent = '未測定';
+                w2El.className = 'border border-slate-200 py-1.5 px-2 text-right font-bold text-slate-400';
+            }
+
+            if (step >= 6) {
+                vEl.textContent = '265 mL (0.265 L)';
+                vEl.className = 'border border-slate-200 py-1.5 px-2 text-right font-bold text-slate-900';
+            } else {
+                vEl.textContent = '未測定';
+                vEl.className = 'border border-slate-200 py-1.5 px-2 text-right font-bold text-slate-400';
+            }
+        }
+
+        function nextStep() {
+            selectStep(currentStep < 6 ? currentStep + 1 : 1);
+        }
+
+        function prevStep() {
+            selectStep(currentStep > 1 ? currentStep - 1 : 6);
+        }
+
+        function toggleAutoFlow() {
+            const btn = document.getElementById('btn-auto-flow');
+            if (autoFlowTimer) {
+                stopAutoFlow();
+            } else {
+                btn.textContent = '❚❚ 連続再生を停止';
+                btn.className = 'px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm shadow-sm transition';
+                autoFlowTimer = setInterval(() => {
+                    nextStep();
+                }, 3200);
+            }
+        }
+
+        function stopAutoFlow() {
+            if (autoFlowTimer) {
+                clearInterval(autoFlowTimer);
+                autoFlowTimer = null;
+            }
+            const btn = document.getElementById('btn-auto-flow');
+            btn.textContent = '▶ 手順 ①→⑦ を連続再生';
+            btn.className = 'px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-sm transition';
+        }
+
+        // 粒子生成（フラスコ内部の視覚表現用）
+        function rebuildParticlesForStep(step) {
+            particles = [];
+            // 合計30粒子を大気圧101.3kPa相当として配置
+            if (step === 1) {
+                // 空気のみ30個
+                for (let i = 0; i < 30; i++) particles.push(createFlaskParticle('air', 1.0));
+            } else if (step === 2) {
+                // 室温で一部蒸発：空気25個 + ヘキサン蒸気5個
+                for (let i = 0; i < 25; i++) particles.push(createFlaskParticle('air', 1.0));
+                for (let i = 0; i < 5; i++) particles.push(createFlaskParticle('hexane', 1.0));
+            } else if (step === 3) {
+                // 90℃加熱：空気0個、ヘキサン蒸気のみ24個（高温のため数密度はやや低く速度速い）+ 穴から噴出粒子
+                for (let i = 0; i < 24; i++) particles.push(createFlaskParticle('hexane', 1.85));
+                for (let i = 0; i < 8; i++) particles.push(createEscapingParticle());
+            } else if (step === 4) {
+                // 冷却凝縮中：外から空気が流入し、ヘキサンが凝縮
+                for (let i = 0; i < 20; i++) particles.push(createFlaskParticle('air', 0.85));
+                for (let i = 0; i < 8; i++) particles.push(createFlaskParticle('hexane', 0.85));
+            } else if (step === 5) {
+                // 室温平衡（20℃）：空気25個 + 飽和蒸気圧分ヘキサン5個
+                for (let i = 0; i < 25; i++) particles.push(createFlaskParticle('air', 1.0));
+                for (let i = 0; i < 5; i++) particles.push(createFlaskParticle('hexane', 1.0));
+            }
+        }
+
+        function createFlaskParticle(type, speedMult) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = (65 + Math.random() * 45) * speedMult;
+            const r = Math.random() * 68;
+            const theta = Math.random() * Math.PI * 2;
+            return {
+                type,
+                ox: Math.cos(theta) * r,
+                oy: Math.sin(theta) * r,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                radius: type === 'hexane' ? 5.2 : 4.2,
+                escaping: false
+            };
+        }
+
+        function createEscapingParticle() {
+            return {
+                type: Math.random() < 0.4 ? 'air' : 'hexane',
+                ox: (Math.random() - 0.5) * 10,
+                oy: -125 - Math.random() * 60,
+                vx: (Math.random() - 0.5) * 45,
+                vy: -55 - Math.random() * 40,
+                radius: 4.5,
+                escaping: true
+            };
+        }
+
+        // モード②（補正比較）更新
+        function setCorrRoomTemp(t) {
+            document.getElementById('corr-range-troom').value = t;
+            updateCorrParams();
+        }
+
+        function setCorrView(corrected) {
+            showCorrected = corrected;
+            const btnRaw = document.getElementById('btn-corr-uncorrected');
+            const btnCor = document.getElementById('btn-corr-corrected');
+            if (!corrected) {
+                btnRaw.className = 'px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold shadow-sm';
+                btnCor.className = 'px-3 py-1.5 rounded-lg bg-white text-slate-700 border border-slate-300 text-xs font-bold hover:bg-emerald-50';
+            } else {
+                btnCor.className = 'px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold shadow-sm';
+                btnRaw.className = 'px-3 py-1.5 rounded-lg bg-white text-slate-700 border border-slate-300 text-xs font-bold hover:bg-rose-50';
+            }
+        }
+
+        function updateCorrParams() {
+            corrRoomTemp = parseInt(document.getElementById('corr-range-troom').value, 10);
+            const pVapKpa = HEXANE_VP[corrRoomTemp];
+            document.getElementById('corr-disp-troom').textContent = corrRoomTemp;
+            document.getElementById('corr-disp-pvap').textContent = pVapKpa.toFixed(1);
+
+            calculateAndDisplayDumas(265, 90, corrRoomTemp, 1.013);
+        }
+
+        // モード③（条件シミュレーター）更新
+        function updateSimulator() {
+            const vMl = parseInt(document.getElementById('sim-range-v').value, 10);
+            const tBath = parseInt(document.getElementById('sim-range-tbath').value, 10);
+            const tRoom = parseInt(document.getElementById('sim-range-troom').value, 10);
+            const p105 = parseFloat(document.getElementById('sim-range-p').value);
+
+            document.getElementById('sim-disp-v').textContent = vMl;
+            document.getElementById('sim-disp-tbath').textContent = tBath;
+            document.getElementById('sim-disp-troom').textContent = tRoom;
+            document.getElementById('sim-disp-p').textContent = p105.toFixed(3);
+
+            calculateAndDisplayDumas(vMl, tBath, tRoom, p105);
+        }
+
+        // デュマ法物理量・分子量計算ロジック
+        function calculateAndDisplayDumas(vMl, tBath, tRoom, p105) {
+            const V = vMl / 1000.0;          // [L]
+            const P = p105 * 1e5;            // [Pa]
+            const T_bath = 273.15 + tBath;   // [K]
+            const T_room = 273.15 + tRoom;   // [K]
+            const pVap = HEXANE_VP[tRoom] * 1e3; // [Pa]
+
+            // 手順④でフラスコを満たすヘキサン蒸気の真の質量 w_true [g]
+            const wTrue = (P * V * M_HEXANE) / (R_CONST * T_bath);
+
+            // 室温で追い出された空気の質量 w_air [g]
+            const wAir = (pVap * V * M_AIR) / (R_CONST * T_room);
+
+            // 天びんで測定される見かけの質量差 w2 - w1 = wTrue - wAir
+            const wRaw = wTrue - wAir;
+
+            // 補正なしで計算した分子量 M_raw
+            const mRaw = (wRaw * R_CONST * T_bath) / (P * V);
+            // 補正後に計算した分子量 M_corr
+            const mCorr = (wTrue * R_CONST * T_bath) / (P * V);
+            const errPct = Math.round(((M_HEXANE - mRaw) / M_HEXANE) * 100);
+
+            document.getElementById('calc-m-raw').textContent = mRaw.toFixed(1);
+            document.getElementById('calc-w-raw').textContent = wRaw.toFixed(3);
+            document.getElementById('calc-w-raw2').textContent = wRaw.toFixed(3);
+            document.getElementById('calc-err-pct').textContent = errPct;
+
+            document.getElementById('calc-w-air').textContent = wAir.toFixed(3);
+            document.getElementById('calc-w-air2').textContent = wAir.toFixed(3);
+            document.getElementById('calc-troom-txt').textContent = tRoom;
+            document.getElementById('calc-pvap-txt').textContent = HEXANE_VP[tRoom].toFixed(1);
+
+            document.getElementById('calc-w-true').textContent = wTrue.toFixed(3);
+            document.getElementById('calc-m-corr').textContent = mCorr.toFixed(1);
+
+            return { V, P, T_bath, T_room, pVap, wTrue, wAir, wRaw, mRaw, mCorr };
+        }
+
+        // 描画ユーティリティ：丸底フラスコ
+        function drawRoundFlask(cx, cy, radius, options = {}) {
+            const {
+                liquidLevel = 0,     // 0..1
+                gasTint = 'rgba(56, 189, 248, 0.08)',
+                hasFoil = true,
+                waterFill = false,
+                labelTop = '',
+                labelBottom = ''
+            } = options;
+
+            ctx.save();
+
+            // 1. 内部の気体背景
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius - 2, 0, Math.PI * 2);
+            ctx.fillStyle = waterFill ? 'rgba(59, 130, 246, 0.55)' : gasTint;
+            ctx.fill();
+
+            // 2. 内部の液体（ヘキサンまたは満水）
+            if (liquidLevel > 0 && !waterFill) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius - 3, 0, Math.PI * 2);
+                ctx.clip();
+
+                const liqH = radius * 2 * liquidLevel;
+                ctx.fillStyle = 'rgba(245, 158, 11, 0.72)';
+                ctx.fillRect(cx - radius, cy + radius - liqH, radius * 2, liqH);
+                ctx.strokeStyle = '#fcd34d';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(cx - radius, cy + radius - liqH);
+                ctx.lineTo(cx + radius, cy + radius - liqH);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 3. フラスコのネック（首部分）
+            const neckW = 28;
+            const neckH = 44;
+            const neckTop = cy - radius - neckH + 8;
+
+            ctx.fillStyle = waterFill ? 'rgba(59, 130, 246, 0.55)' : gasTint;
+            ctx.fillRect(cx - neckW / 2, neckTop, neckW, neckH);
+
+            // ガラス輪郭
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(cx - neckW / 2, neckTop);
+            ctx.lineTo(cx - neckW / 2, cy - radius + 7);
+            ctx.arc(cx, cy, radius, -Math.PI * 0.5 + 0.17, Math.PI * 1.5 - 0.17, false);
+            ctx.lineTo(cx + neckW / 2, neckTop);
+            ctx.stroke();
+
+            // 4. アルミ箔とピンホール
+            if (hasFoil) {
+                ctx.fillStyle = '#94a3b8';
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(cx - neckW / 2 - 6, neckTop - 5, neckW + 12, 16, 4);
+                ctx.fill();
+                ctx.stroke();
+
+                // 針穴（ピンホール）
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.arc(cx, neckTop - 5, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 上下ラベル
+            if (labelTop) {
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = 'bold 12px "Noto Sans JP", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(labelTop, cx, neckTop - 16);
+            }
+            if (labelBottom) {
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px "Noto Sans JP", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(labelBottom, cx, cy + radius + 22);
+            }
+
+            ctx.restore();
+        }
+
+        // 電子天びん描画
+        function drawScale(cx, y, massText, highlightColor = '#38bdf8') {
+            ctx.save();
+            // 皿
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(cx - 58, y, 116, 6);
+            // 本体
+            ctx.fillStyle = '#1e293b';
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(cx - 75, y + 6, 150, 38, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            // デジタル表示窓
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(cx - 55, y + 12, 110, 24);
+            ctx.fillStyle = highlightColor;
+            ctx.font = 'bold 13px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(massText, cx, y + 29);
+            ctx.restore();
+        }
+
+        // 湯浴ビーカー描画
+        function drawWaterBath(cx, cy, radius) {
+            ctx.save();
+            const bw = radius * 2.55;
+            const bh = radius * 2.35;
+            const bx = cx - bw / 2;
+            const by = cy - radius - 14;
+
+            // 90℃の湯
+            ctx.fillStyle = 'rgba(244, 63, 94, 0.22)';
+            ctx.fillRect(bx + 3, by + 18, bw - 6, bh - 21);
+
+            // ビーカーガラス壁
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(bx, by);
+            ctx.lineTo(bx, by + bh);
+            ctx.lineTo(bx + bw, by + bh);
+            ctx.lineTo(bx + bw, by);
+            ctx.stroke();
+
+            // ヒーター（ホットプレート）
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(bx - 10, by + bh + 2, bw + 20, 18);
+            ctx.fillStyle = '#f43f5e';
+            ctx.fillRect(bx + 15, by + bh + 6, bw - 30, 4);
+
+            ctx.fillStyle = '#fda4af';
+            ctx.font = 'bold 11px "Noto Sans JP", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('湯浴 90℃', bx + 8, by + 34);
+            ctx.restore();
+        }
+
+        // 粒子更新・描画
+        function updateAndDrawParticles(cx, cy, radius, dt) {
+            const maxR = radius - 8;
+            for (let p of particles) {
+                if (p.escaping) {
+                    p.ox += p.vx * dt;
+                    p.oy += p.vy * dt;
+                    if (p.oy < -radius - 95) {
+                        p.ox = (Math.random() - 0.5) * 8;
+                        p.oy = -radius - 38;
+                    }
+                } else {
+                    p.ox += p.vx * dt;
+                    p.oy += p.vy * dt;
+                    const dist = Math.hypot(p.ox, p.oy);
+                    if (dist > maxR) {
+                        const nx = p.ox / dist;
+                        const ny = p.oy / dist;
+                        p.ox = nx * maxR;
+                        p.oy = ny * maxR;
+                        const vn = p.vx * nx + p.vy * ny;
+                        p.vx -= 2 * vn * nx;
+                        p.vy -= 2 * vn * ny;
+                    }
+                }
+
+                ctx.fillStyle = p.type === 'hexane' ? '#fbbf24' : '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(cx + p.ox, cy + p.oy, p.radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // メイン描画関数
+        function render(now) {
+            const dt = Math.min((now - lastTime) / 1000, 0.05);
+            lastTime = now;
+
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+            ctx.clearRect(0, 0, w, h);
+
+            if (currentMode === 'flow') {
+                renderFlowMode(w, h, dt);
+            } else if (currentMode === 'correction') {
+                renderCorrectionMode(w, h);
+            } else {
+                renderSimulatorMode(w, h);
+            }
+
+            requestAnimationFrame(render);
+        }
+
+        // モード①描画：実験フロー
+        function renderFlowMode(w, h, dt) {
+            const cx = w * 0.5;
+            const cy = h * 0.47;
+            const radius = Math.min(w * 0.22, h * 0.25, 86);
+
+            if (currentStep === 1) {
+                drawRoundFlask(cx, cy, radius, {
+                    liquidLevel: 0,
+                    gasTint: 'rgba(56, 189, 248, 0.12)',
+                    hasFoil: true,
+                    labelTop: '空フラスコ（内部：空気 101.3 kPa）'
+                });
+                updateAndDrawParticles(cx, cy, radius, dt);
+                drawScale(cx, cy + radius + 6, 'w₁ = 118.38 g', '#38bdf8');
+            } else if (currentStep === 2) {
+                drawRoundFlask(cx, cy, radius, {
+                    liquidLevel: 0.24,
+                    gasTint: 'rgba(168, 85, 247, 0.10)',
+                    hasFoil: true,
+                    labelTop: '液体ヘキサン約 2 mL を注入'
+                });
+                updateAndDrawParticles(cx, cy, radius, dt);
+            } else if (currentStep === 3) {
+                drawWaterBath(cx, cy, radius);
+                drawRoundFlask(cx, cy, radius, {
+                    liquidLevel: 0,
+                    gasTint: 'rgba(251, 191, 36, 0.22)',
+                    hasFoil: true,
+                    labelTop: 'ピンホールから空気と余分な蒸気が噴出！'
+                });
+                updateAndDrawParticles(cx, cy, radius, dt);
+            } else if (currentStep === 4) {
+                drawRoundFlask(cx, cy, radius, {
+                    liquidLevel: 0.14,
+                    gasTint: 'rgba(56, 189, 248, 0.14)',
+                    hasFoil: true,
+                    labelTop: '流水で冷却 → 蒸気が凝縮し空気が流入'
+                });
+                updateAndDrawParticles(cx, cy, radius, dt);
+            } else if (currentStep === 5) {
+                drawRoundFlask(cx, cy, radius, {
+                    liquidLevel: 0.15,
+                    gasTint: 'rgba(251, 191, 36, 0.14)',
+                    hasFoil: true,
+                    labelTop: '室温平衡（ヘキサン蒸気圧分だけ空気が不足）'
+                });
+                updateAndDrawParticles(cx, cy, radius, dt);
+                drawScale(cx, cy + radius + 6, 'w₂ = 119.03 g', '#fbbf24');
+            } else if (currentStep === 6) {
+                drawRoundFlask(cx, cy, radius, {
+                    waterFill: true,
+                    hasFoil: false,
+                    labelTop: '水を満たして内容積 V を測定（V = 265 mL）'
+                });
+            }
+        }
+
+        // モード②描画：空気の追い出し補正の視覚化
+        function renderCorrectionMode(w, h) {
+            const leftX = w * 0.28;
+            const rightX = w * 0.72;
+            const cy = h * 0.44;
+            const radius = Math.min(w * 0.17, h * 0.22, 74);
+
+            const pVap = HEXANE_VP[corrRoomTemp];
+            const airRatio = (101.3 - pVap) / 101.3;
+
+            // 左：手順①のフラスコ
+            drawRoundFlask(leftX, cy, radius, {
+                liquidLevel: 0,
+                gasTint: 'rgba(56, 189, 248, 0.18)',
+                hasFoil: true,
+                labelTop: '手順 ① のフラスコ（w₁）',
+                labelBottom: '空気 100%（101.3 kPa）'
+            });
+            // 静的ドットで分子数を明確に比較表示
+            drawStaticGridDots(leftX, cy, radius, 24, 0);
+
+            // 右：手順⑥のフラスコ
+            drawRoundFlask(rightX, cy, radius, {
+                liquidLevel: 0.15,
+                gasTint: 'rgba(251, 191, 36, 0.16)',
+                hasFoil: true,
+                labelTop: '手順 ⑥ のフラスコ（w₂）',
+                labelBottom: `空気 ${Math.round(airRatio * 100)}% ＋ 蒸気 ${Math.round((1 - airRatio) * 100)}%`
+            });
+            const airDots = Math.round(24 * airRatio);
+            const hexDots = 24 - airDots;
+            drawStaticGridDots(rightX, cy, radius, airDots, hexDots);
+
+            // 中央の比較バー（分圧と追い出された空気の視覚化）
+            const barW = Math.min(w * 0.84, 520);
+            const barX = (w - barW) / 2;
+            const barY = h - 72;
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = 'bold 12px "Noto Sans JP", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(
+                showCorrected
+                    ? '【補正後】追い出された空気分の質量 wₐ を足し戻して比較！'
+                    : '【補正前】w₂ − w₁ をそのまま使うと、黄色い蒸気圧分の空気質量が欠損する！',
+                w / 2, barY - 10
+            );
+
+            // バー描画
+            const airW = barW * airRatio;
+            const vapW = barW - airW;
+
+            ctx.fillStyle = '#0284c7';
+            ctx.fillRect(barX, barY, airW, 24);
+            ctx.fillStyle = showCorrected ? '#10b981' : '#e11d48';
+            ctx.fillRect(barX + airW, barY, vapW, 24);
+
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(barX, barY, barW, 24);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 11px "Noto Sans JP", sans-serif';
+            ctx.fillText(`残存空気 (${(101.3 - pVap).toFixed(1)} kPa)`, barX + airW / 2, barY + 16);
+            if (vapW > 65) {
+                ctx.fillText(
+                    showCorrected ? `+wₐ 補正済` : `空気欠損 (${pVap.toFixed(1)} kPa)`,
+                    barX + airW + vapW / 2, barY + 16
+                );
+            }
+        }
+
+        function drawStaticGridDots(cx, cy, radius, nAir, nHex) {
+            const total = nAir + nHex;
+            for (let i = 0; i < total; i++) {
+                const angle = i * 2.39996; // 黄金角配置
+                const r = Math.sqrt((i + 0.5) / total) * (radius - 16);
+                const x = cx + Math.cos(angle) * r;
+                const y = cy - 4 + Math.sin(angle) * r;
+                ctx.fillStyle = i < nAir ? '#38bdf8' : '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(x, y, 4.3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // モード③描画：分子量棒グラフ比較
+        function renderSimulatorMode(w, h) {
+            const vMl = parseInt(document.getElementById('sim-range-v').value, 10);
+            const tBath = parseInt(document.getElementById('sim-range-tbath').value, 10);
+            const tRoom = parseInt(document.getElementById('sim-range-troom').value, 10);
+            const p105 = parseFloat(document.getElementById('sim-range-p').value);
+
+            const res = calculateAndDisplayDumas(vMl, tBath, tRoom, p105);
+
+            const padL = 65, padR = 35, padT = 45, padB = 55;
+            const pw = w - padL - padR;
+            const ph = h - padT - padB;
+            const maxM = 100;
+
+            // グリッド
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1;
+            for (let m = 0; m <= maxM; m += 20) {
+                const y = padT + ph - (m / maxM) * ph;
+                ctx.beginPath();
+                ctx.moveTo(padL, y);
+                ctx.lineTo(padL + pw, y);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText(m.toString(), padL - 10, y + 4);
+            }
+
+            // 理論値 86.0 ライン
+            const yTheory = padT + ph - (M_HEXANE / maxM) * ph;
+            ctx.save();
+            ctx.strokeStyle = '#fbbf24';
+            ctx.setLineDash([6, 4]);
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(padL, yTheory);
+            ctx.lineTo(padL + pw, yTheory);
+            ctx.stroke();
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = 'bold 12px "Noto Sans JP", sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText('ヘキサン理論分子量 = 86.0', padL + pw, yTheory - 7);
+            ctx.restore();
+
+            // 棒グラフ 2本（補正なし vs 補正あり）
+            const barW = Math.min(90, pw * 0.24);
+            const x1 = padL + pw * 0.28 - barW / 2;
+            const x2 = padL + pw * 0.72 - barW / 2;
+
+            const hRaw = (res.mRaw / maxM) * ph;
+            const hCorr = (res.mCorr / maxM) * ph;
+
+            // 補正なしバー
+            ctx.fillStyle = '#e11d48';
+            ctx.beginPath();
+            ctx.roundRect(x1, padT + ph - hRaw, barW, hRaw, [6, 6, 0, 0]);
+            ctx.fill();
+
+            ctx.fillStyle = '#fda4af';
+            ctx.font = 'bold 15px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(res.mRaw.toFixed(1), x1 + barW / 2, padT + ph - hRaw - 10);
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = 'bold 12px "Noto Sans JP", sans-serif';
+            ctx.fillText('補正なし (w₂ − w₁)', x1 + barW / 2, padT + ph + 22);
+
+            // 補正ありバー
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.roundRect(x2, padT + ph - hCorr, barW, hCorr, [6, 6, 0, 0]);
+            ctx.fill();
+
+            ctx.fillStyle = '#6ee7b7';
+            ctx.font = 'bold 15px monospace';
+            ctx.fillText(res.mCorr.toFixed(1), x2 + barW / 2, padT + ph - hCorr - 10);
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = 'bold 12px "Noto Sans JP", sans-serif';
+            ctx.fillText('空気補正あり (+ wₐ)', x2 + barW / 2, padT + ph + 22);
+        }
+
+        window.onload = function() {
+            resizeCanvas();
+            selectStep(1);
+            updateCorrParams();
+            lastTime = performance.now();
+            requestAnimationFrame(render);
+        };
+    </script>
+</body>
+</html>
