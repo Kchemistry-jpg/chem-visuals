@@ -21,104 +21,294 @@
         .card-hover:hover {
             transform: translateY(-2px);
             box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
-            border-color: #93c5fd;
         }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
     <!-- ヘッダー -->
-    <header class="bg-white border-b border-slate-200 shadow-sm">
-        <div class="max-w-5xl mx-auto px-4 py-6">
+    <header class="bg-white/95 backdrop-blur-sm border-b border-slate-200 shadow-sm sticky top-0 z-20">
+        <div class="max-w-5xl mx-auto px-4 py-4 sm:py-5">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
-                    <div class="flex items-center gap-2.5 mb-1.5">
-                        <span class="bg-blue-600 text-white text-xs font-extrabold px-2.5 py-1 rounded tracking-wide">ChemVisuals Lab</span>
-                        <span class="text-xs font-bold text-slate-400">HIGH SCHOOL CHEMISTRY SIMULATIONS</span>
+                    <div class="flex items-center gap-2.5 mb-1">
+                        <span class="bg-blue-600 text-white text-xs font-extrabold px-2.5 py-0.5 rounded tracking-wide">ChemVisuals Lab</span>
+                        <span class="text-[11px] font-bold text-slate-400 tracking-wider">HIGH SCHOOL CHEMISTRY SIMULATIONS</span>
                     </div>
-                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                        高校化学シミュレーション教材一覧
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                        高校化学（理論化学）シミュレーション教材一覧
                     </h1>
+                </div>
+
+                <!-- 章ジャンプナビゲーション -->
+                <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+                    <a href="#chapter-1" class="px-3 py-1.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition">
+                        第Ⅰ章 物質の状態
+                    </a>
+                    <a href="#chapter-2" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">
+                        第Ⅱ章 物質の変化と平衡
+                    </a>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- メインコンテンツ：単元別教材リスト -->
-    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-7 space-y-8">
+    <!-- メインコンテンツ：章・節ごとの教材カタログ -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-7 space-y-10">
 
-        <!-- 単元1：物質の状態 -->
-        <section class="space-y-3">
-            <div class="flex items-center gap-2 border-b border-slate-200 pb-2">
-                <span class="w-2 h-5 bg-blue-600 rounded-full inline-block"></span>
-                <h2 class="text-base sm:text-lg font-bold text-slate-800">第Ⅰ章 物質の状態｜気体の性質</h2>
+        <!-- =========================================================
+             第Ⅰ章　物質の状態（クール系・ブルー／インディゴ基調）
+             ========================================================= -->
+        <section id="chapter-1" class="space-y-5 scroll-mt-24">
+            <!-- 章タイトルバナー -->
+            <div class="bg-gradient-to-r from-blue-600 to-sky-500 text-white rounded-xl px-5 py-3.5 shadow-sm flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">第Ⅰ章　物質の状態</h2>
+                </div>
+                <span class="text-xs font-semibold text-blue-100">全4節｜状態変化・気体・固体・溶液</span>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- 教材カード1：デュマ法 -->
-                <article class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm card-hover flex flex-col justify-between space-y-4">
-                    <div>
-                        <div class="flex items-center justify-between gap-2 mb-2">
-                            <span class="text-[11px] font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded">実験シミュレーション</span>
-                            <span class="text-[11px] font-mono text-slate-400">dumas.html</span>
+            <!-- 第Ⅰ章の4つの節グリッド -->
+            <div class="space-y-4">
+
+                <!-- 第1節：物質の状態変化（スカイブルー） -->
+                <div class="bg-white/95 rounded-xl border-l-4 border-l-sky-500 border border-slate-200 p-4 sm:p-5 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-sky-100 text-sky-800 text-xs font-extrabold px-2.5 py-1 rounded-md">第1節</span>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900">物質の状態変化</h3>
                         </div>
-                        <h3 class="text-lg font-bold text-slate-900 mb-1.5">
-                            デュマ法による分子量の測定（ヘキサン）
-                        </h3>
-                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                            実験手順①〜⑦のフラスコ内粒子変化、室温の飽和蒸気圧による「空気の追い出し補正」の視覚化、実験条件・実測値シミュレーターを搭載。
-                        </p>
+                        <div class="flex flex-wrap gap-1.5 text-[11px] font-medium text-sky-800">
+                            <span class="bg-sky-50 border border-sky-200 px-2 py-0.5 rounded">1. 物質の三態とその変化</span>
+                            <span class="bg-sky-50 border border-sky-200 px-2 py-0.5 rounded">2. 気体分子の熱運動と圧力</span>
+                            <span class="bg-sky-50 border border-sky-200 px-2 py-0.5 rounded">3. 飽和蒸気圧と蒸気圧曲線</span>
+                        </div>
+                    </div>
+                    <div class="bg-sky-50/50 border border-dashed border-sky-200 rounded-lg px-4 py-3 text-xs text-slate-500 flex items-center justify-between">
+                        <span>この単元のシミュレーション教材は現在準備中です。</span>
+                        <span class="text-[11px] font-bold text-sky-600 bg-white px-2 py-0.5 rounded border border-sky-200">Coming Soon</span>
+                    </div>
+                </div>
+
+                <!-- 第2節：気体の性質（ブルー・教材実装済み） -->
+                <div class="bg-white rounded-xl border-l-4 border-l-blue-600 border border-blue-200 p-4 sm:p-5 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-blue-600 text-white text-xs font-extrabold px-2.5 py-1 rounded-md">第2節</span>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900">気体の性質</h3>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 text-[11px] font-medium text-blue-800">
+                            <span class="bg-blue-50 border border-blue-200 px-2 py-0.5 rounded">1. 気体の法則</span>
+                            <span class="bg-blue-100 border border-blue-300 font-bold px-2 py-0.5 rounded">2. 気体の状態方程式</span>
+                            <span class="bg-blue-50 border border-blue-200 px-2 py-0.5 rounded">3. 理想気体と実在気体</span>
+                        </div>
                     </div>
 
-                    <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
-                        <a href="dumas.html" class="flex-1 text-center py-2.5 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
-                            教材を開く →
-                        </a>
-                        <button onclick="copySimUrl('dumas.html', this)" class="py-2.5 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold text-xs transition whitespace-nowrap">
-                            🔗 URLコピー
-                        </button>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- 教材カード：デュマ法 -->
+                        <article class="bg-blue-50/30 rounded-xl border border-blue-200/80 p-4 shadow-sm card-hover hover:border-blue-400 flex flex-col justify-between space-y-4">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="text-[11px] font-bold text-blue-700 bg-blue-100 border border-blue-200 px-2 py-0.5 rounded">実験シミュレーション</span>
+                                    <span class="text-[11px] font-mono text-slate-400">dumas.html</span>
+                                </div>
+                                <h4 class="text-base sm:text-lg font-bold text-slate-900 mb-1.5">
+                                    デュマ法による分子量の測定（ヘキサン）
+                                </h4>
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                    実験手順①〜⑦のフラスコ内粒子変化、室温の飽和蒸気圧による「空気の追い出し補正」の視覚化、実験条件・実測値シミュレーターを搭載。
+                                </p>
+                            </div>
+
+                            <div class="pt-3 border-t border-blue-100 flex items-center gap-2">
+                                <a href="dumas.html" class="flex-1 text-center py-2.5 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+                                    教材を開く →
+                                </a>
+                                <button onclick="copySimUrl('dumas.html', this)" class="py-2.5 px-3 rounded-lg bg-white hover:bg-blue-50 text-slate-700 border border-slate-300 font-bold text-xs transition whitespace-nowrap">
+                                    🔗 URLコピー
+                                </button>
+                            </div>
+                        </article>
                     </div>
-                </article>
+                </div>
+
+                <!-- 第3節：固体の構造（インディゴ） -->
+                <div class="bg-white/95 rounded-xl border-l-4 border-l-indigo-500 border border-slate-200 p-4 sm:p-5 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-indigo-100 text-indigo-800 text-xs font-extrabold px-2.5 py-1 rounded-md">第3節</span>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900">固体の構造</h3>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 text-[11px] font-medium text-indigo-800">
+                            <span class="bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded">1. 化学結合と結晶の種類</span>
+                            <span class="bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded">2. 金属結晶の構造</span>
+                            <span class="bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded">3. イオン結晶の構造</span>
+                            <span class="bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded">4. 共有結合の結晶</span>
+                            <span class="bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded">5. 分子結晶</span>
+                            <span class="bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded">6. 非晶質</span>
+                        </div>
+                    </div>
+                    <div class="bg-indigo-50/50 border border-dashed border-indigo-200 rounded-lg px-4 py-3 text-xs text-slate-500 flex items-center justify-between">
+                        <span>この単元のシミュレーション教材は現在準備中です。</span>
+                        <span class="text-[11px] font-bold text-indigo-600 bg-white px-2 py-0.5 rounded border border-indigo-200">Coming Soon</span>
+                    </div>
+                </div>
+
+                <!-- 第4節：溶液の性質（シアン／ティール） -->
+                <div class="bg-white/95 rounded-xl border-l-4 border-l-cyan-500 border border-slate-200 p-4 sm:p-5 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-cyan-100 text-cyan-800 text-xs font-extrabold px-2.5 py-1 rounded-md">第4節</span>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900">溶液の性質</h3>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 text-[11px] font-medium text-cyan-800">
+                            <span class="bg-cyan-50 border border-cyan-200 px-2 py-0.5 rounded">1. 溶解と溶液</span>
+                            <span class="bg-cyan-50 border border-cyan-200 px-2 py-0.5 rounded">2. 希薄溶液の性質</span>
+                            <span class="bg-cyan-50 border border-cyan-200 px-2 py-0.5 rounded">3. コロイド</span>
+                        </div>
+                    </div>
+                    <div class="bg-cyan-50/50 border border-dashed border-cyan-200 rounded-lg px-4 py-3 text-xs text-slate-500 flex items-center justify-between">
+                        <span>この単元のシミュレーション教材は現在準備中です。</span>
+                        <span class="text-[11px] font-bold text-cyan-600 bg-white px-2 py-0.5 rounded border border-cyan-200">Coming Soon</span>
+                    </div>
+                </div>
+
             </div>
         </section>
 
-        <!-- 単元2：物質の変化と平衡 -->
-        <section class="space-y-3">
-            <div class="flex items-center gap-2 border-b border-slate-200 pb-2">
-                <span class="w-2 h-5 bg-emerald-600 rounded-full inline-block"></span>
-                <h2 class="text-base sm:text-lg font-bold text-slate-800">第Ⅱ章 物質の変化と平衡｜化学反応の速さ</h2>
+        <!-- =========================================================
+             第Ⅱ章　物質の変化と平衡（エメラルド／アンバー／パープル基調）
+             ========================================================= -->
+        <section id="chapter-2" class="space-y-5 scroll-mt-24">
+            <!-- 章タイトルバナー -->
+            <div class="bg-gradient-to-r from-emerald-600 to-teal-500 text-white rounded-xl px-5 py-3.5 shadow-sm flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">第Ⅱ章　物質の変化と平衡</h2>
+                </div>
+                <span class="text-xs font-semibold text-emerald-100">全5節｜熱・電池電気分解・反応速度・化学平衡・電離平衡</span>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- 教材カード2：反応速度と濃度 -->
-                <article class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm card-hover flex flex-col justify-between space-y-4">
-                    <div>
-                        <div class="flex items-center justify-between gap-2 mb-2">
-                            <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">粒子衝突＆グラフ</span>
-                            <span class="text-[11px] font-mono text-slate-400">reaction_rate.html</span>
+            <!-- 第Ⅱ章の5つの節グリッド -->
+            <div class="space-y-4">
+
+                <!-- 第1節：化学反応と熱・光（オレンジ／アンバー） -->
+                <div class="bg-white/95 rounded-xl border-l-4 border-l-orange-500 border border-slate-200 p-4 sm:p-5 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-orange-100 text-orange-800 text-xs font-extrabold px-2.5 py-1 rounded-md">第1節</span>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900">化学反応と熱・光</h3>
                         </div>
-                        <h3 class="text-lg font-bold text-slate-900 mb-1.5">
-                            化学反応の速さと濃度
-                        </h3>
-                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                            二次反応（H<sub>2</sub> + I<sub>2</sub>）・一次反応（H<sub>2</sub>O<sub>2</sub>分解）・教科書図7の並列比較（1倍 vs 2倍 vs 4倍）の粒子衝突とリアルタイムグラフを表示。
-                        </p>
+                        <div class="flex flex-wrap gap-1.5 text-[11px] font-medium text-orange-800">
+                            <span class="bg-orange-50 border border-orange-200 px-2 py-0.5 rounded">1. 化学反応とエンタルピー変化</span>
+                            <span class="bg-orange-50 border border-orange-200 px-2 py-0.5 rounded">2. ヘスの法則</span>
+                            <span class="bg-orange-50 border border-orange-200 px-2 py-0.5 rounded">3. 結合エネルギー</span>
+                            <span class="bg-orange-50 border border-orange-200 px-2 py-0.5 rounded">4. 化学反応と光</span>
+                            <span class="bg-orange-50 border border-orange-200 px-2 py-0.5 rounded">5. エントロピー</span>
+                        </div>
+                    </div>
+                    <div class="bg-orange-50/50 border border-dashed border-orange-200 rounded-lg px-4 py-3 text-xs text-slate-500 flex items-center justify-between">
+                        <span>この単元のシミュレーション教材は現在準備中です。</span>
+                        <span class="text-[11px] font-bold text-orange-600 bg-white px-2 py-0.5 rounded border border-orange-200">Coming Soon</span>
+                    </div>
+                </div>
+
+                <!-- 第2節：電池・電気分解（アンバー／イエロー） -->
+                <div class="bg-white/95 rounded-xl border-l-4 border-l-amber-500 border border-slate-200 p-4 sm:p-5 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-amber-100 text-amber-800 text-xs font-extrabold px-2.5 py-1 rounded-md">第2節</span>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900">電池・電気分解</h3>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 text-[11px] font-medium text-amber-800">
+                            <span class="bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">1. 電池</span>
+                            <span class="bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">2. 電気分解</span>
+                        </div>
+                    </div>
+                    <div class="bg-amber-50/50 border border-dashed border-amber-200 rounded-lg px-4 py-3 text-xs text-slate-500 flex items-center justify-between">
+                        <span>この単元のシミュレーション教材は現在準備中です。</span>
+                        <span class="text-[11px] font-bold text-amber-600 bg-white px-2 py-0.5 rounded border border-amber-200">Coming Soon</span>
+                    </div>
+                </div>
+
+                <!-- 第3節：化学反応の速さ（エメラルド・教材実装済み） -->
+                <div class="bg-white rounded-xl border-l-4 border-l-emerald-600 border border-emerald-200 p-4 sm:p-5 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-emerald-600 text-white text-xs font-extrabold px-2.5 py-1 rounded-md">第3節</span>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900">化学反応の速さ</h3>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 text-[11px] font-medium text-emerald-800">
+                            <span class="bg-emerald-100 border border-emerald-300 font-bold px-2 py-0.5 rounded">反応速度と濃度・圧力・温度・触媒の関係</span>
+                        </div>
                     </div>
 
-                    <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
-                        <a href="reaction_rate.html" class="flex-1 text-center py-2.5 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
-                            教材を開く →
-                        </a>
-                        <button onclick="copySimUrl('reaction_rate.html', this)" class="py-2.5 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold text-xs transition whitespace-nowrap">
-                            🔗 URLコピー
-                        </button>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- 教材カード：反応速度と濃度 -->
+                        <article class="bg-emerald-50/30 rounded-xl border border-emerald-200/80 p-4 shadow-sm card-hover hover:border-emerald-400 flex flex-col justify-between space-y-4">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded">粒子衝突＆グラフ</span>
+                                    <span class="text-[11px] font-mono text-slate-400">reaction_rate.html</span>
+                                </div>
+                                <h4 class="text-base sm:text-lg font-bold text-slate-900 mb-1.5">
+                                    化学反応の速さと濃度
+                                </h4>
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                    二次反応（H<sub>2</sub> + I<sub>2</sub>）・一次反応（H<sub>2</sub>O<sub>2</sub>分解）・教科書図7の並列比較（1倍 vs 2倍 vs 4倍）の粒子衝突とリアルタイムグラフを表示。
+                                </p>
+                            </div>
+
+                            <div class="pt-3 border-t border-emerald-100 flex items-center gap-2">
+                                <a href="reaction_rate.html" class="flex-1 text-center py-2.5 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+                                    教材を開く →
+                                </a>
+                                <button onclick="copySimUrl('reaction_rate.html', this)" class="py-2.5 px-3 rounded-lg bg-white hover:bg-emerald-50 text-slate-700 border border-slate-300 font-bold text-xs transition whitespace-nowrap">
+                                    🔗 URLコピー
+                                </button>
+                            </div>
+                        </article>
                     </div>
-                </article>
+                </div>
+
+                <!-- 第4節：化学平衡（パープル） -->
+                <div class="bg-white/95 rounded-xl border-l-4 border-l-purple-500 border border-slate-200 p-4 sm:p-5 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-purple-100 text-purple-800 text-xs font-extrabold px-2.5 py-1 rounded-md">第4節</span>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900">化学平衡</h3>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 text-[11px] font-medium text-purple-800">
+                            <span class="bg-purple-50 border border-purple-200 px-2 py-0.5 rounded">可逆反応と化学平衡・平衡定数・ルシャトリエの原理</span>
+                        </div>
+                    </div>
+                    <div class="bg-purple-50/50 border border-dashed border-purple-200 rounded-lg px-4 py-3 text-xs text-slate-500 flex items-center justify-between">
+                        <span>この単元のシミュレーション教材は現在準備中です。</span>
+                        <span class="text-[11px] font-bold text-purple-600 bg-white px-2 py-0.5 rounded border border-purple-200">Coming Soon</span>
+                    </div>
+                </div>
+
+                <!-- 第5節：電離平衡（ローズ／ピンク） -->
+                <div class="bg-white/95 rounded-xl border-l-4 border-l-rose-500 border border-slate-200 p-4 sm:p-5 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-rose-100 text-rose-800 text-xs font-extrabold px-2.5 py-1 rounded-md">第5節</span>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900">電離平衡</h3>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 text-[11px] font-medium text-rose-800">
+                            <span class="bg-rose-50 border border-rose-200 px-2 py-0.5 rounded">弱酸・弱塩基の電離平衡・水のイオン積とpH・緩衝液・塩の加水分解・溶解度積</span>
+                        </div>
+                    </div>
+                    <div class="bg-rose-50/50 border border-dashed border-rose-200 rounded-lg px-4 py-3 text-xs text-slate-500 flex items-center justify-between">
+                        <span>この単元のシミュレーション教材は現在準備中です。</span>
+                        <span class="text-[11px] font-bold text-rose-600 bg-white px-2 py-0.5 rounded border border-rose-200">Coming Soon</span>
+                    </div>
+                </div>
+
             </div>
         </section>
 
         <!-- トースト通知（URLコピー完了用） -->
-        <div id="copy-toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs sm:text-sm font-bold px-4 py-3 rounded-xl shadow-lg border border-slate-700 opacity-0 pointer-events-none transition-opacity duration-200">
+        <div id="copy-toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs sm:text-sm font-bold px-4 py-3 rounded-xl shadow-lg border border-slate-700 opacity-0 pointer-events-none transition-opacity duration-200 z-30">
             ✅ Notion埋め込み用URLをコピーしました！
         </div>
 
