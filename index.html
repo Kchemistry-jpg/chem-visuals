@@ -129,6 +129,31 @@
                                 </button>
                             </div>
                         </article>
+
+                        <!-- 教材カード：理想気体と実在気体（ファンデルワールスの状態方程式） -->
+                        <article class="bg-blue-50/30 rounded-xl border border-blue-200/80 p-4 shadow-sm card-hover hover:border-blue-400 flex flex-col justify-between space-y-4">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="text-[11px] font-bold text-blue-700 bg-blue-100 border border-blue-200 px-2 py-0.5 rounded">分子モデル＆グラフ</span>
+                                    <span class="text-[11px] font-mono text-slate-400">real_gas_vanderwaals.html</span>
+                                </div>
+                                <h4 class="text-base sm:text-lg font-bold text-slate-900 mb-1.5">
+                                    理想気体と実在気体（ファンデルワールスの状態方程式）
+                                </h4>
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                    圧縮率因子 Z = PV/nRT の圧力・温度変化の比較、排除体積 nb と分子間力 an²/V² の4ステップ導出、定数 a, b シミュレーターを搭載。
+                                </p>
+                            </div>
+
+                            <div class="pt-3 border-t border-blue-100 flex items-center gap-2">
+                                <a href="real_gas_vanderwaals.html" class="flex-1 text-center py-2.5 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+                                    教材を開く →
+                                </a>
+                                <button onclick="copySimUrl('real_gas_vanderwaals.html', this)" class="py-2.5 px-3 rounded-lg bg-white hover:bg-blue-50 text-slate-700 border border-slate-300 font-bold text-xs transition whitespace-nowrap">
+                                    🔗 URLコピー
+                                </button>
+                            </div>
+                        </article>
                     </div>
                 </div>
 
@@ -141,8 +166,8 @@
                         </div>
                         <div class="flex flex-wrap gap-1.5 text-[11px] font-medium text-indigo-800">
                             <span class="bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded">1. 化学結合と結晶の種類</span>
-                            <span class="bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded">2. 金属結晶の構造</span>
-                            <span class="bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded">3. イオン結晶の構造</span>
+                            <span class="bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded">2. 金属結晶</span>
+                            <span class="bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded">3. イオン結晶</span>
                             <span class="bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded">4. 共有結合の結晶</span>
                             <span class="bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded">5. 分子結晶</span>
                             <span class="bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded">6. 非晶質</span>
@@ -177,7 +202,7 @@
         </section>
 
         <!-- =========================================================
-             第Ⅱ章　物質の変化と平衡（エメラルド／アンバー／パープル基調）
+             第Ⅱ章　物質の変化と平衡（エネルギー・反応・平衡系）
              ========================================================= -->
         <section id="chapter-2" class="space-y-5 scroll-mt-24">
             <!-- 章タイトルバナー -->
@@ -185,10 +210,10 @@
                 <div class="flex items-center gap-3">
                     <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">第Ⅱ章　物質の変化と平衡</h2>
                 </div>
-                <span class="text-xs font-semibold text-emerald-100">全5節｜熱・電池電気分解・反応速度・化学平衡・電離平衡</span>
+                <span class="text-xs font-semibold text-emerald-100">全5節｜熱化学・電池電気分解・反応速度・化学平衡・電離平衡</span>
             </div>
 
-            <!-- 第Ⅱ章の5つの節グリッド -->
+            <!-- 第Ⅱ章の5つの節 -->
             <div class="space-y-4">
 
                 <!-- 第1節：化学反応と熱・光（オレンジ／アンバー） -->
@@ -199,7 +224,7 @@
                             <h3 class="text-base sm:text-lg font-bold text-slate-900">化学反応と熱・光</h3>
                         </div>
                         <div class="flex flex-wrap gap-1.5 text-[11px] font-medium text-orange-800">
-                            <span class="bg-orange-50 border border-orange-200 px-2 py-0.5 rounded">1. 化学反応とエンタルピー変化</span>
+                            <span class="bg-orange-50 border border-orange-200 px-2 py-0.5 rounded">1. エンタルピー変化</span>
                             <span class="bg-orange-50 border border-orange-200 px-2 py-0.5 rounded">2. ヘスの法則</span>
                             <span class="bg-orange-50 border border-orange-200 px-2 py-0.5 rounded">3. 結合エネルギー</span>
                             <span class="bg-orange-50 border border-orange-200 px-2 py-0.5 rounded">4. 化学反応と光</span>
@@ -247,14 +272,14 @@
                         <article class="bg-emerald-50/30 rounded-xl border border-emerald-200/80 p-4 shadow-sm card-hover hover:border-emerald-400 flex flex-col justify-between space-y-4">
                             <div>
                                 <div class="flex items-center justify-between gap-2 mb-2">
-                                    <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded">粒子衝突＆グラフ</span>
+                                    <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded">分子衝突＆グラフ</span>
                                     <span class="text-[11px] font-mono text-slate-400">reaction_rate.html</span>
                                 </div>
                                 <h4 class="text-base sm:text-lg font-bold text-slate-900 mb-1.5">
-                                    化学反応の速さと濃度
+                                    化学反応の速さと濃度（一次・二次反応＆並列比較）
                                 </h4>
                                 <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                                    二次反応（H<sub>2</sub> + I<sub>2</sub>）・一次反応（H<sub>2</sub>O<sub>2</sub>分解）・教科書図7の並列比較（1倍 vs 2倍 vs 4倍）の粒子衝突とリアルタイムグラフを表示。
+                                    H₂ + I₂ → 2HI の二次反応、H₂O₂ 分解の一次反応、および濃度比 1 : 2 : 4 における有効衝突回数の同時比較シミュレーションを搭載。
                                 </p>
                             </div>
 
