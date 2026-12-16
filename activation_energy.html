@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>温度・触媒と活性化エネルギー｜高校化学アニメーション教材</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+        /* 数式・化学式のインライン表示崩れ防止 */
+        .chem-inline {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            white-space: nowrap;
+            font-weight: 600;
+            color: #0f172a;
+        }
+        /* スライダー共通デザイン */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 7px;
+            border-radius: 9999px;
+            background: #cbd5e1;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #059669;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        .tab-active {
+            background-color: #059669;
+            color: #ffffff;
+            border-color: #059669;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+        }
+        .tab-inactive {
+            background-color: #ffffff;
+            color: #475569;
+            border-color: #cbd5e1;
+        }
+        .tab-inactive:hover {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- トップタイトル＆シリーズナビゲーション -->
+    <header class="bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="bg-emerald-600 text-white text-xs font-bold px-2.5 py-1 rounded tracking-wide">ChemVisuals Lab</span>
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-900">温度・触媒と活性化エネルギー</h1>
+                </div>
+                <span class="text-xs text-slate-500 font-medium">第Ⅱ章 物質の変化と平衡｜第3節 化学反応の速さ</span>
+            </div>
+
+            <!-- 学習モード切替タブ -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button id="tab-temp" onclick="switchMode('temp')" class="tab-active py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center whitespace-nowrap overflow-hidden text-ellipsis">
+                    ① 温度と反応速度（運動エネルギー分布）
+                </button>
+                <button id="tab-catalyst" onclick="switchMode('catalyst')" class="tab-inactive py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center whitespace-nowrap overflow-hidden text-ellipsis">
+                    ② 触媒と活性化エネルギー（エネルギー図）
+                </button>
+                <button id="tab-combined" onclick="switchMode('combined')" class="tab-inactive py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center whitespace-nowrap overflow-hidden text-ellipsis">
+                    ③ 温度 × 触媒 総合シミュレーター
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインワークスペース -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-5 space-y-5">
+
+        <!-- 1. 操作・パラメータ設定パネル -->
+        <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5">
+            <h2 class="text-sm font-bold text-slate-700 border-b border-slate-100 pb-2 mb-4 flex flex-wrap items-center justify-between gap-2">
+                <span id="panel-title">🌡️ 反応温度の設定（温度を10 K 上げると反応速度が急増する理由）</span>
+                <span id="formula-badge" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded border border-emerald-200">
+                    反応速度定数 k：温度・触媒によってのみ変化する
+                </span>
+            </h2>
+
+            <!-- モード①：温度コントロール -->
+            <div id="controls-temp" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                    <div class="md:col-span-7 bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="text-xs sm:text-sm font-bold text-slate-800">絶対温度 <i>T</i>（セルシウス温度 <i>t</i>）</span>
+                            <span class="text-sm font-bold text-rose-600"><span id="disp-t1">300</span> K（<span id="disp-tc1">27</span> ℃）</span>
+                        </div>
+                        <input type="range" id="range-t1" min="200" max="400" step="5" value="300" class="w-full mb-2" oninput="updateAll()">
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="setVal('range-t1', 220)" class="px-2.5 py-1 text-xs bg-white border border-slate-300 rounded hover:bg-sky-50 font-medium">220 K (-53℃：極低温)</button>
+                            <button onclick="setVal('range-t1', 260)" class="px-2.5 py-1 text-xs bg-white border border-slate-300 rounded hover:bg-blue-50 font-medium">260 K (-13℃：低温)</button>
+                            <button onclick="setVal('range-t1', 300)" class="px-2.5 py-1 text-xs bg-white border border-slate-300 rounded hover:bg-emerald-50 font-bold">300 K (27℃：基準)</button>
+                            <button onclick="setVal('range-t1', 310)" class="px-2.5 py-1 text-xs bg-white border border-slate-300 rounded hover:bg-amber-50 font-medium">310 K (+10 K)</button>
+                            <button onclick="setVal('range-t1', 340)" class="px-2.5 py-1 text-xs bg-white border border-slate-300 rounded hover:bg-rose-50 font-medium">340 K (+40 K：高温)</button>
+                            <button onclick="setVal('range-t1', 380)" class="px-2.5 py-1 text-xs bg-white border border-slate-300 rounded hover:bg-red-50 font-medium">380 K (+80 K：超高温)</button>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-5 bg-amber-50/70 border border-amber-200 rounded-lg p-3.5 text-xs text-slate-700 leading-relaxed">
+                        <strong class="text-amber-950 block mb-1">💡 観察のポイント（300 K → 310 K にしてみよう！）</strong>
+                        温度をわずか <strong>10 K</strong> 上げても、分子の平均速さは約 1.7% しか増えませんが、活性化エネルギー <span class="chem-inline"><i>E</i><sub>a</sub></span> 以上のエネルギーをもつ<strong>有効分子の割合（右グラフの色付き面積）は約 2 倍</strong>に急増します！
+                    </div>
+                </div>
+            </div>
+
+            <!-- モード②：触媒コントロール -->
+            <div id="controls-catalyst" class="hidden space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                    <div class="md:col-span-7 bg-slate-50 p-3.5 rounded-lg border border-slate-200 space-y-2.5">
+                        <div class="text-xs font-bold text-slate-800">触媒条件の選択（例：<span class="chem-inline">2H<sub>2</sub>O<sub>2</sub> → 2H<sub>2</sub>O + O<sub>2</sub></span> の分解）</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <button onclick="selectCatalyst('none')" id="cat-btn-none" class="px-3 py-2 rounded-lg border border-emerald-600 bg-emerald-600 text-white text-xs font-bold shadow-sm transition text-left">
+                                <div class="text-[10px] opacity-85">触媒なし</div>
+                                <div>E<sub>a</sub> = 76 kJ/mol</div>
+                            </button>
+                            <button onclick="selectCatalyst('mno2')" id="cat-btn-mno2" class="px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-emerald-50 text-xs font-bold transition text-left">
+                                <div class="text-[10px] text-slate-500">酸化マンガン(IV) MnO<sub>2</sub></div>
+                                <div>E<sub>a</sub> = 57 kJ/mol</div>
+                            </button>
+                            <button onclick="selectCatalyst('catalase')" id="cat-btn-catalase" class="px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-emerald-50 text-xs font-bold transition text-left">
+                                <div class="text-[10px] text-slate-500">酵素 カタラーゼ</div>
+                                <div>E<sub>a</sub> = 30 kJ/mol</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-5 bg-emerald-50/70 border border-emerald-200 rounded-lg p-3.5 text-xs text-slate-700 leading-relaxed">
+                        <strong class="text-emerald-950 block mb-1">💡 触媒の重要なはたらき</strong>
+                        触媒を加えると、活性化エネルギーの小さい<strong>別の反応経路</strong>を通るため <span class="chem-inline"><i>E</i><sub>a</sub></span> が小さくなり反応が速くなります。ただし、反応前後のエネルギー差である<strong>反応エンタルピー <span class="chem-inline">&Delta;<i>H</i></span> は変化しません！</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- モード③：総合シミュレーター -->
+            <div id="controls-combined" class="hidden space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="text-xs sm:text-sm font-bold text-slate-800">絶対温度 <i>T</i></span>
+                            <span class="text-sm font-bold text-rose-600"><span id="disp-t3">300</span> K（<span id="disp-tc3">27</span> ℃）</span>
+                        </div>
+                        <input type="range" id="range-t3" min="200" max="400" step="5" value="300" class="w-full" oninput="updateAll()">
+                    </div>
+
+                    <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="text-xs sm:text-sm font-bold text-slate-800">活性化エネルギー <i>E</i><sub>a</sub>（触媒の強さ）</span>
+                            <span class="text-sm font-bold text-emerald-600"><span id="disp-ea3">76</span> kJ/mol</span>
+                        </div>
+                        <input type="range" id="range-ea3" min="30" max="90" step="2" value="76" class="w-full" oninput="updateAll()">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. メインビジュアル（分子運動アニメーション ＆ エネルギーグラフ） -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- 左側：アニメーションキャンバス (6/12) -->
+            <div class="lg:col-span-6 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                <div class="px-4 py-2.5 bg-slate-800 text-white flex justify-between items-center text-xs">
+                    <span class="font-bold" id="canvas-title">🔬 分子の熱運動と有効衝突（E ≥ Eₐ で反応）</span>
+                    <span id="canvas-badge" class="text-amber-300 font-semibold">黄色発光＝活性化エネルギー以上の衝突</span>
+                </div>
+
+                <!-- 数値ステータスバー -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 bg-slate-50 border-b border-slate-200 divide-x divide-y sm:divide-y-0 divide-slate-200 text-center py-2">
+                    <div>
+                        <div class="text-[10px] sm:text-[11px] text-slate-500">活性化エネルギー E<sub>a</sub></div>
+                        <div class="text-sm font-mono font-bold text-slate-900"><span id="stat-ea">76</span> kJ/mol</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] sm:text-[11px] text-slate-500">全衝突頻度 (∝ √T)</div>
+                        <div class="text-sm font-mono font-bold text-sky-600"><span id="stat-coll">1.00</span> 倍</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] sm:text-[11px] text-slate-500">有効分子割合 (E ≥ E<sub>a</sub>)</div>
+                        <div class="text-sm font-mono font-bold text-amber-600"><span id="stat-frac">3.20</span> %</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] sm:text-[11px] text-slate-500">有効衝突頻度 (速度 k)</div>
+                        <div class="text-sm font-mono font-bold text-emerald-600"><span id="stat-kmult">1.00</span> 倍</div>
+                    </div>
+                </div>
+
+                <!-- 描画キャンバス -->
+                <div class="relative w-full h-[330px] sm:h-[360px] bg-slate-950">
+                    <canvas id="simCanvas" class="w-full h-full block"></canvas>
+                </div>
+
+                <!-- 凡例フッター -->
+                <div id="legend-bar" class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border border-slate-400 inline-block"></span> 白い輪＝通常の弾性衝突（反応せず）</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span> 黄色発光＝有効衝突 (E ≥ E<sub>a</sub> で反応)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右側：リアルタイム分布曲線 ＆ エネルギー図キャンバス (6/12) -->
+            <div class="lg:col-span-6 bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col justify-between space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-sm font-bold text-slate-800" id="graph-title">📈 分子の運動エネルギー分布曲線（マクスウェル-ボルツマン分布）</h3>
+                    <span class="text-[11px] font-bold text-slate-500" id="graph-sub">破線：基準温度 (300 K)</span>
+                </div>
+
+                <div class="w-full h-[290px] sm:h-[320px] relative bg-slate-50 rounded-lg border border-slate-200">
+                    <canvas id="graphCanvas" class="w-full h-full block"></canvas>
+                </div>
+
+                <p class="text-xs text-slate-600 leading-relaxed" id="graph-caption">
+                    ※ 曲線の右端の<strong>色付き部分の面積</strong>が「活性化エネルギー <span class="chem-inline"><i>E</i><sub>a</sub></span> 以上のエネルギーをもつ分子の割合」を表します。温度を上げると曲線が右へ広がり、この面積が指数関数的に増大します。
+                </p>
+            </div>
+        </section>
+
+        <!-- 3. 教科書準拠の解説・公式まとめ -->
+        <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 border-b border-slate-200 pb-2.5 mb-4">
+                📖 活性化エネルギー・温度・触媒の学習ポイント整理
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-700 leading-relaxed">
+                <!-- 左側：活性化エネルギーと温度 -->
+                <div class="space-y-3">
+                    <div class="bg-amber-50/70 border border-amber-200 rounded-lg p-3.5">
+                        <div class="font-bold text-amber-950 mb-1">1. 活性化エネルギー E<sub>a</sub> と活性化状態</div>
+                        <p class="text-xs sm:text-sm">
+                            化学反応が起こるためには、反応物どうしが衝突して結合の組みかえが起こる不安定な<strong>活性化状態（遷移状態）</strong>というエネルギーの山を越える必要があります。反応物の平均エネルギーから活性化状態までのエネルギー差を<strong>活性化エネルギー（<span class="chem-inline"><i>E</i><sub>a</sub></span>）</strong>といいます。
+                        </p>
+                    </div>
+
+                    <div class="bg-rose-50/70 border border-rose-200 rounded-lg p-3.5">
+                        <div class="font-bold text-rose-950 mb-1">2. なぜ温度を少し上げただけで反応速度が急増するのか？</div>
+                        <p class="text-xs sm:text-sm">
+                            温度を高くすると分子の熱運動が激しくなりますが、反応速度が急増する最大の理由は<strong>「衝突回数そのものが増えること」よりも、「活性化エネルギー <span class="chem-inline"><i>E</i><sub>a</sub></span> 以上の大きな運動エネルギーをもつ分子の割合が急激に増加すること」</strong>にあります。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 右側：触媒の役割と正反応・逆反応 -->
+                <div class="bg-emerald-50/60 border border-emerald-200 rounded-lg p-3.5 sm:p-4 space-y-2.5">
+                    <div class="font-bold text-emerald-950 border-b border-emerald-200/80 pb-1.5">
+                        💡 定期考査・共通テストの最重要チェックポイント
+                    </div>
+                    <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+                        <li class="flex items-start gap-2">
+                            <span class="text-emerald-600 font-bold shrink-0">●</span>
+                            <div>
+                                <strong class="text-slate-900">触媒は反応エンタルピー <span class="chem-inline">&Delta;<i>H</i></span>（反応熱）を変えない：</strong>反応物と生成物のエネルギー状態は変わらないため、<span class="chem-inline">&Delta;<i>H</i></span> は一定です。変わるのは活性化エネルギー <span class="chem-inline"><i>E</i><sub>a</sub></span> だけです。
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-emerald-600 font-bold shrink-0">●</span>
+                            <div>
+                                <strong class="text-slate-900">正反応・逆反応の活性化エネルギーを同じだけ下げる：</strong>触媒は山の頂上の高さを下げるため、正反応の活性化エネルギー <span class="chem-inline"><i>E</i><sub>a1</sub></span> と逆反応の活性化エネルギー <span class="chem-inline"><i>E</i><sub>a2</sub></span> を<strong>同じ値だけ小さく</strong>します（正・逆両方の反応速度が同じ割合で速くなるため、平衡状態には影響しません）。
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-emerald-600 font-bold shrink-0">●</span>
+                            <div>
+                                <strong class="text-slate-900">反応速度定数 <span class="chem-inline"><i>k</i></span> を大きくする要因：</strong>反応物濃度を増やしても <span class="chem-inline"><i>k</i></span> は変わりませんが、<strong>① 温度を上げる</strong>、<strong>② 触媒を加える</strong> の2つによって <span class="chem-inline"><i>k</i></span> は大きくなります。
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400 tracking-wide">
+        ChemVisuals — 高校化学シミュレーション
+    </footer>
+
+    <script>
+        /**
+         * 温度・触媒と活性化エネルギー アニメーション教材
+         * モード①：温度変化とマクスウェル-ボルツマン運動エネルギー分布
+         * モード②：触媒の有無によるエネルギー図（反応経路）と山越えアニメーション
+         * モード③：温度 T × 活性化エネルギー Ea 総合シミュレーター
+         */
+        const simCanvas = document.getElementById('simCanvas');
+        const simCtx = simCanvas.getContext('2d');
+        const graphCanvas = document.getElementById('graphCanvas');
+        const graphCtx = graphCanvas.getContext('2d');
+
+        // 状態変数
+        let currentMode = 'temp'; // 'temp' | 'catalyst' | 'combined'
+        let tempK = 300;
+        let eaKJ = 76;            // kJ/mol
+        let catalystType = 'none';
+
+        // 粒子・フラッシュ配列
+        let particles = [];
+        let hillParticles = [];
+        let flashes = [];
+        let normalRings = [];
+        let lastTime = performance.now();
+
+        // 基準状態（300 K, Ea = 76 kJ/mol）での相対指標計算
+        // 教育的視覚化のため、現実の指数関数トレンドを保ちつつ画面上で変化が読み取りやすいスケール係数を使用
+        const REF_T = 300;
+        const REF_EA = 76;
+
+        function calcRelativeMetrics(T, Ea) {
+            // 温度が10 K上がると速度定数k・有効分子割合が約2倍になるアレニウス関係
+            const scale = 0.012;
+            const exponent = (-Ea / (scale * T)) - (-REF_EA / (scale * REF_T));
+            const kMult = Math.exp(exponent);
+            // 有効分子割合 [%]（基準 300 K, 76 kJ/mol で 3.20% とし、低温ではほぼ 0% になる）
+            const activePct = Math.min(72.0, Math.max(0.01, 3.20 * kMult));
+            return { kMult, activePct };
+        }
+
+        function resizeCanvases() {
+            const dpr = window.devicePixelRatio || 1;
+            const r1 = simCanvas.parentElement.getBoundingClientRect();
+            simCanvas.width = r1.width * dpr;
+            simCanvas.height = r1.height * dpr;
+            simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const r2 = graphCanvas.parentElement.getBoundingClientRect();
+            graphCanvas.width = r2.width * dpr;
+            graphCanvas.height = r2.height * dpr;
+            graphCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            drawGraph();
+        }
+        window.addEventListener('resize', resizeCanvases);
+
+        function switchMode(mode) {
+            currentMode = mode;
+
+            ['temp', 'catalyst', 'combined'].forEach(m => {
+                const el = document.getElementById('tab-' + m);
+                el.className = (m === mode)
+                    ? 'tab-active py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center whitespace-nowrap overflow-hidden text-ellipsis'
+                    : 'tab-inactive py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center whitespace-nowrap overflow-hidden text-ellipsis';
+            });
+
+            document.getElementById('controls-temp').classList.toggle('hidden', mode !== 'temp');
+            document.getElementById('controls-catalyst').classList.toggle('hidden', mode !== 'catalyst');
+            document.getElementById('controls-combined').classList.toggle('hidden', mode !== 'combined');
+
+            const pTitle = document.getElementById('panel-title');
+            const cTitle = document.getElementById('canvas-title');
+            const cBadge = document.getElementById('canvas-badge');
+            const gTitle = document.getElementById('graph-title');
+            const gSub = document.getElementById('graph-sub');
+            const gCap = document.getElementById('graph-caption');
+
+            if (mode === 'temp') {
+                pTitle.textContent = '🌡️ 反応温度の設定（温度を10 K 上げると反応速度が急増する理由）';
+                cTitle.textContent = '🔬 分子の熱運動と有効衝突（E ≥ Eₐ で反応）';
+                cBadge.textContent = '黄色発光＝活性化エネルギー以上の有効衝突';
+                gTitle.textContent = '📈 分子の運動エネルギー分布曲線（マクスウェル-ボルツマン分布）';
+                gSub.textContent = '破線：基準温度 (300 K)';
+                gCap.innerHTML = '※ 曲線の右端の<strong>色付き部分の面積</strong>が「活性化エネルギー <span class="chem-inline"><i>E</i><sub>a</sub></span> 以上のエネルギーをもつ分子の割合」を表します。温度を上げると曲線が右へ広がり、この面積が急激に増大します。';
+            } else if (mode === 'catalyst') {
+                tempK = 300;
+                pTitle.textContent = '🧪 触媒の有無と種類（活性化エネルギー Eₐ を小さくする別の反応経路）';
+                cTitle.textContent = '⛰️ エネルギー障壁（活性化状態）を越える反応分子の様子';
+                cBadge.textContent = '触媒を入れても ΔH（反応前後の高低差）は不変！';
+                gTitle.textContent = '📊 反応の進行とエネルギー図（触媒あり vs 触媒なし）';
+                gSub.textContent = '破線：触媒なし（Eₐ = 76 kJ/mol）';
+                gCap.innerHTML = '※ 触媒を加えると山の頂上（活性化状態）が低くなり <span class="chem-inline"><i>E</i><sub>a</sub></span> が減少しますが、反応物と生成物のエネルギー差（<strong>反応エンタルピー <span class="chem-inline">&Delta;<i>H</i></span></strong>）はまったく変わりません。';
+            } else {
+                pTitle.textContent = '🎛️ 温度 T と活性化エネルギー Eₐ（触媒）の同時シミュレーション';
+                cTitle.textContent = '🔬 温度 × 触媒 による有効衝突頻度の変化';
+                cBadge.textContent = '高温 ＋ 触媒 で有効分子が爆発的に増加';
+                gTitle.textContent = '📈 運動エネルギー分布と活性化エネルギーのしきい値 Eₐ';
+                gSub.textContent = '縦線：活性化エネルギー Eₐ の位置';
+                gCap.innerHTML = '※ <strong>温度を上げる</strong>と分布曲線が右へ移動し、<strong>触媒を加える</strong>と縦線（<span class="chem-inline"><i>E</i><sub>a</sub></span> のしきい値）が左へ移動するため、どちらも有効分子の面積が劇的に増えます。';
+            }
+
+            updateAll();
+        }
+
+        function setVal(id, val) {
+            document.getElementById(id).value = val;
+            updateAll();
+        }
+
+        function selectCatalyst(type) {
+            catalystType = type;
+            const map = { none: 76, mno2: 57, catalase: 30 };
+            eaKJ = map[type];
+
+            ['none', 'mno2', 'catalase'].forEach(k => {
+                const btn = document.getElementById('cat-btn-' + k);
+                btn.className = (k === type)
+                    ? 'px-3 py-2 rounded-lg border border-emerald-600 bg-emerald-600 text-white text-xs font-bold shadow-sm transition text-left'
+                    : 'px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-emerald-50 text-xs font-bold transition text-left';
+            });
+
+            updateAll();
+        }
+
+        function updateAll() {
+            if (currentMode === 'temp') {
+                tempK = parseInt(document.getElementById('range-t1').value, 10);
+                eaKJ = 76;
+                document.getElementById('disp-t1').textContent = tempK;
+                document.getElementById('disp-tc1').textContent = tempK - 273;
+            } else if (currentMode === 'catalyst') {
+                tempK = 300;
+                const map = { none: 76, mno2: 57, catalase: 30 };
+                eaKJ = map[catalystType];
+            } else {
+                tempK = parseInt(document.getElementById('range-t3').value, 10);
+                eaKJ = parseInt(document.getElementById('range-ea3').value, 10);
+                document.getElementById('disp-t3').textContent = tempK;
+                document.getElementById('disp-tc3').textContent = tempK - 273;
+                document.getElementById('disp-ea3').textContent = eaKJ;
+            }
+
+            const { kMult, activePct } = calcRelativeMetrics(tempK, eaKJ);
+            // 気体分子の平均速さは √T に比例するため、全衝突頻度の相対倍率も √(T / 300)
+            const collMult = Math.sqrt(tempK / REF_T);
+
+            document.getElementById('stat-ea').textContent = eaKJ;
+            document.getElementById('stat-coll').textContent = collMult.toFixed(2);
+            document.getElementById('stat-frac').textContent = activePct.toFixed(2);
+            document.getElementById('stat-kmult').textContent = kMult >= 10 ? kMult.toFixed(1) : kMult.toFixed(2);
+
+            rebuildSimulationParticles(activePct);
+            drawGraph();
+        }
+
+        function rebuildSimulationParticles(activePct) {
+            const rect = simCanvas.parentElement.getBoundingClientRect();
+            const w = rect.width || 500;
+            const h = rect.height || 340;
+
+            if (currentMode === 'catalyst') {
+                // 山越え粒子モデルを初期化
+                hillParticles = [];
+                const total = 18;
+                for (let i = 0; i < total; i++) {
+                    // 活性化エネルギーが低いほど山を越えられるエネルギーを持つ粒子が多い
+                    const energy = 22 + Math.random() * 68;
+                    hillParticles.push({
+                        progress: Math.random(),
+                        speed: 0.22 + Math.random() * 0.16,
+                        energy,
+                        offsetY: (Math.random() - 0.5) * 14,
+                        passed: false
+                    });
+                }
+            } else {
+                // 容器内分子衝突モデル
+                particles = [];
+                normalRings = [];
+                const total = 34;
+                // 低温で有効割合が 1.5% 未満のときは高エネルギー粒子を 0 個にして反応がほぼ起きない様子を明示
+                const activeCount = activePct < 1.5 ? 0 : Math.min(total, Math.max(1, Math.round((activePct / 100) * total)));
+                // 分子の平均速さは √T に比例（300 K → 310 K でも約 1.7% しか速くならないことを忠実に再現）
+                const speedScale = 95 * Math.sqrt(tempK / REF_T);
+
+                for (let i = 0; i < total; i++) {
+                    const isHigh = i < activeCount;
+                    const angle = Math.random() * Math.PI * 2;
+                    const spd = speedScale * (isHigh ? 1.45 : (0.55 + Math.random() * 0.45));
+                    const r = isHigh ? 6.5 : 5.0;
+                    particles.push({
+                        x: 20 + Math.random() * Math.max(40, w - 40),
+                        y: 20 + Math.random() * Math.max(40, h - 40),
+                        vx: Math.cos(angle) * spd,
+                        vy: Math.sin(angle) * spd,
+                        r,
+                        isHigh,
+                        cooldown: 0
+                    });
+                }
+            }
+        }
+
+        // アニメーションループ
+        function animate(now) {
+            const dt = Math.min((now - lastTime) / 1000, 0.05);
+            lastTime = now;
+
+            const rect = simCanvas.parentElement.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+            simCtx.clearRect(0, 0, w, h);
+
+            if (currentMode === 'catalyst') {
+                renderHillAnimation(w, h, dt);
+            } else {
+                renderBoxCollisionAnimation(w, h, dt);
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // モード①・③左画面：容器内衝突アニメーション
+        function renderBoxCollisionAnimation(w, h, dt) {
+            for (let p of particles) {
+                if (p.cooldown > 0) p.cooldown -= dt;
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+
+                if (p.x - p.r < 6) { p.x = 6 + p.r; p.vx = Math.abs(p.vx); }
+                if (p.x + p.r > w - 6) { p.x = w - 6 - p.r; p.vx = -Math.abs(p.vx); }
+                if (p.y - p.r < 6) { p.y = 6 + p.r; p.vy = Math.abs(p.vy); }
+                if (p.y + p.r > h - 6) { p.y = h - 6 - p.r; p.vy = -Math.abs(p.vy); }
+            }
+
+            // 衝突判定
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const p1 = particles[i], p2 = particles[j];
+                    const dx = p2.x - p1.x, dy = p2.y - p1.y;
+                    const dist = Math.hypot(dx, dy);
+                    const minD = p1.r + p2.r;
+                    if (dist > 0.01 && dist < minD) {
+                        const nx = dx / dist, ny = dy / dist;
+                        const overlap = (minD - dist) * 0.5;
+                        p1.x -= nx * overlap; p1.y -= ny * overlap;
+                        p2.x += nx * overlap; p2.y += ny * overlap;
+
+                        const dvx = p2.vx - p1.vx, dvy = p2.vy - p1.vy;
+                        const vn = dvx * nx + dvy * ny;
+                        if (vn < 0) {
+                            p1.vx += vn * nx; p1.vy += vn * ny;
+                            p2.vx -= vn * nx; p2.vy -= vn * ny;
+
+                            if ((p1.isHigh || p2.isHigh) && p1.cooldown <= 0 && p2.cooldown <= 0) {
+                                p1.cooldown = 0.25;
+                                p2.cooldown = 0.25;
+                                flashes.push({ x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2, life: 1.0 });
+                            } else if (!p1.isHigh && !p2.isHigh && normalRings.length < 25) {
+                                // 通常の弾性衝突（エネルギー不足で反応しない衝突）の小さな白リング
+                                normalRings.push({ x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2, life: 1.0 });
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 通常の弾性衝突リング（白く小さな波紋：温度を変えても発生頻度がほとんど変わらない）
+            for (let i = normalRings.length - 1; i >= 0; i--) {
+                const r = normalRings[i];
+                r.life -= dt * 4.2;
+                if (r.life <= 0) {
+                    normalRings.splice(i, 1);
+                    continue;
+                }
+                simCtx.strokeStyle = `rgba(148, 163, 184, ${r.life * 0.55})`;
+                simCtx.lineWidth = 1.2;
+                simCtx.beginPath();
+                simCtx.arc(r.x, r.y, 6 + (1 - r.life) * 8, 0, Math.PI * 2);
+                simCtx.stroke();
+            }
+
+            // 有効衝突の発光エフェクト
+            for (let i = flashes.length - 1; i >= 0; i--) {
+                const f = flashes[i];
+                f.life -= dt * 3.0;
+                if (f.life <= 0) {
+                    flashes.splice(i, 1);
+                    continue;
+                }
+                const grad = simCtx.createRadialGradient(f.x, f.y, 1, f.x, f.y, 26);
+                grad.addColorStop(0, `rgba(253, 224, 71, ${f.life})`);
+                grad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+                simCtx.fillStyle = grad;
+                simCtx.beginPath();
+                simCtx.arc(f.x, f.y, 26, 0, Math.PI * 2);
+                simCtx.fill();
+            }
+
+            // 粒子描画
+            for (let p of particles) {
+                simCtx.fillStyle = p.isHigh ? '#fbbf24' : '#38bdf8';
+                simCtx.beginPath();
+                simCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                simCtx.fill();
+                if (p.isHigh) {
+                    simCtx.strokeStyle = '#fef08a';
+                    simCtx.lineWidth = 1.3;
+                    simCtx.stroke();
+                }
+            }
+        }
+
+        // モード②左画面：エネルギーの山越えアニメーション
+        function renderHillAnimation(w, h, dt) {
+            const padL = 36, padR = 36, padT = 36, padB = 38;
+            const pw = w - padL - padR;
+            const ph = h - padT - padB;
+
+            // エネルギー高さ定義（0..100スケール）
+            const reactE = 35; // 反応物 2H2O2
+            const prodE = 12;  // 生成物 2H2O + O2 (発熱反応 ΔH < 0)
+            // 触媒なしの山高さ: 35 + 76*0.7 = 88.2
+            const peakNoCat = reactE + 76 * 0.72;
+            const peakCur = reactE + eaKJ * 0.72;
+
+            const toY = (val) => padT + ph - (val / 100) * ph;
+
+            // 曲線関数（x: 0..1）
+            const getCurveE = (t, peakVal) => {
+                if (t < 0.45) {
+                    const u = t / 0.45;
+                    return reactE + (peakVal - reactE) * Math.sin(u * Math.PI * 0.5) ** 2;
+                } else {
+                    const u = (t - 0.45) / 0.55;
+                    return prodE + (peakVal - prodE) * Math.cos(u * Math.PI * 0.5) ** 2;
+                }
+            };
+
+            // 1. 触媒なしの破線カーブ（比較基準）
+            if (catalystType !== 'none') {
+                simCtx.save();
+                simCtx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+                simCtx.setLineDash([5, 4]);
+                simCtx.lineWidth = 2;
+                simCtx.beginPath();
+                for (let s = 0; s <= 60; s++) {
+                    const t = s / 60;
+                    const x = padL + t * pw;
+                    const y = toY(getCurveE(t, peakNoCat));
+                    if (s === 0) simCtx.moveTo(x, y);
+                    else simCtx.lineTo(x, y);
+                }
+                simCtx.stroke();
+                simCtx.restore();
+            }
+
+            // 2. 現在の反応経路カーブ
+            simCtx.strokeStyle = catalystType === 'none' ? '#fbbf24' : '#34d399';
+            simCtx.lineWidth = 3;
+            simCtx.beginPath();
+            for (let s = 0; s <= 60; s++) {
+                const t = s / 60;
+                const x = padL + t * pw;
+                const y = toY(getCurveE(t, peakCur));
+                if (s === 0) simCtx.moveTo(x, y);
+                else simCtx.lineTo(x, y);
+            }
+            simCtx.stroke();
+
+            // 反応物・生成物レベル線とラベル
+            const reactY = toY(reactE);
+            const prodY = toY(prodE);
+            const xHLeft = padL + pw * 0.94;
+
+            simCtx.save();
+            simCtx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+            simCtx.setLineDash([4, 4]);
+            simCtx.lineWidth = 1.3;
+            // 反応物の水平点線
+            simCtx.beginPath();
+            simCtx.moveTo(padL, reactY);
+            simCtx.lineTo(xHLeft + 6, reactY);
+            simCtx.stroke();
+            // 生成物の水平点線
+            simCtx.beginPath();
+            simCtx.moveTo(padL, prodY);
+            simCtx.lineTo(xHLeft + 6, prodY);
+            simCtx.stroke();
+            simCtx.restore();
+
+            // ΔH の両矢印表示
+            simCtx.strokeStyle = '#38bdf8';
+            simCtx.lineWidth = 2;
+            simCtx.beginPath();
+            simCtx.moveTo(xHLeft, reactY);
+            simCtx.lineTo(xHLeft, prodY);
+            simCtx.stroke();
+            // 上下矢じり
+            simCtx.fillStyle = '#38bdf8';
+            simCtx.beginPath();
+            simCtx.moveTo(xHLeft, reactY);
+            simCtx.lineTo(xHLeft - 3.5, reactY + 6);
+            simCtx.lineTo(xHLeft + 3.5, reactY + 6);
+            simCtx.closePath();
+            simCtx.fill();
+            simCtx.beginPath();
+            simCtx.moveTo(xHLeft, prodY);
+            simCtx.lineTo(xHLeft - 3.5, prodY - 6);
+            simCtx.lineTo(xHLeft + 3.5, prodY - 6);
+            simCtx.closePath();
+            simCtx.fill();
+
+            // ΔH ラベル（背景ボックス付きで曲線と重なっても視認性を確保）
+            simCtx.font = 'bold 11px "Noto Sans JP", sans-serif';
+            const dhLabel = 'ΔH (一定)';
+            const dhTextW = simCtx.measureText(dhLabel).width;
+            const dhBoxX = xHLeft - dhTextW - 14;
+            const dhBoxY = (reactY + prodY) / 2 - 9;
+            simCtx.fillStyle = 'rgba(2, 6, 23, 0.85)';
+            simCtx.fillRect(dhBoxX, dhBoxY, dhTextW + 8, 18);
+
+            simCtx.fillStyle = '#7dd3fc';
+            simCtx.textAlign = 'right';
+            simCtx.fillText(dhLabel, xHLeft - 10, (reactY + prodY) / 2 + 4);
+
+            simCtx.fillStyle = '#e2e8f0';
+            simCtx.textAlign = 'left';
+            simCtx.fillText('反応物 2H₂O₂', padL, reactY + 15);
+            simCtx.textAlign = 'right';
+            simCtx.fillText('生成物 2H₂O + O₂', xHLeft - 10, prodY + 16);
+
+            // 活性化エネルギー Ea 矢印表示
+            const peakX = padL + 0.45 * pw;
+            const peakY = toY(peakCur);
+            simCtx.strokeStyle = '#fb7185';
+            simCtx.lineWidth = 2;
+            simCtx.beginPath();
+            simCtx.moveTo(peakX, peakY);
+            simCtx.lineTo(peakX, reactY);
+            simCtx.stroke();
+            simCtx.fillStyle = '#fda4af';
+            simCtx.textAlign = 'left';
+            simCtx.fillText(`Eₐ = ${eaKJ} kJ/mol`, peakX + 6, (peakY + reactY) / 2 + 4);
+
+            // 3. 山越え粒子アニメーション
+            for (let hp of hillParticles) {
+                const canPass = hp.energy >= eaKJ;
+                hp.progress += hp.speed * dt;
+                if (hp.progress > 1.0) {
+                    hp.progress = 0;
+                    hp.energy = 22 + Math.random() * 68;
+                }
+
+                let tPos = hp.progress;
+                if (!canPass && tPos > 0.34) {
+                    // エネルギー不足の粒子は山の途中で跳ね返される
+                    tPos = 0.68 - tPos;
+                    if (tPos < 0) {
+                        hp.progress = 0;
+                        tPos = 0;
+                    }
+                }
+
+                const px = padL + tPos * pw;
+                const py = toY(getCurveE(tPos, peakCur)) - 8;
+
+                simCtx.fillStyle = canPass ? (tPos > 0.45 ? '#34d399' : '#fbbf24') : '#38bdf8';
+                simCtx.beginPath();
+                simCtx.arc(px, py, 5.2, 0, Math.PI * 2);
+                simCtx.fill();
+            }
+        }
+
+        // 右側グラフ描画
+        function drawGraph() {
+            const rect = graphCanvas.parentElement.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+            if (w <= 0 || h <= 0) return;
+
+            graphCtx.clearRect(0, 0, w, h);
+
+            const padL = 44, padR = 20, padT = 24, padB = 34;
+            const pw = w - padL - padR;
+            const ph = h - padT - padB;
+
+            // 軸線
+            graphCtx.strokeStyle = '#64748b';
+            graphCtx.lineWidth = 1.5;
+            graphCtx.beginPath();
+            graphCtx.moveTo(padL, padT);
+            graphCtx.lineTo(padL, padT + ph);
+            graphCtx.lineTo(padL + pw, padT + ph);
+            graphCtx.stroke();
+
+            if (currentMode === 'catalyst') {
+                // モード②：反応エンタルピー ΔH 不変を示すエネルギー図比較
+                const reactE = 38;
+                const prodE = 15;
+                const peakNoCat = 90;
+                const peakCur = reactE + (eaKJ / 76) * (peakNoCat - reactE);
+                const toY = (v) => padT + ph - (v / 105) * ph;
+
+                const curveY = (t, pk) => {
+                    if (t < 0.45) return reactE + (pk - reactE) * Math.sin((t / 0.45) * Math.PI * 0.5) ** 2;
+                    return prodE + (pk - prodE) * Math.cos(((t - 0.45) / 0.55) * Math.PI * 0.5) ** 2;
+                };
+
+                // 触媒なし（破線）
+                graphCtx.save();
+                graphCtx.strokeStyle = '#94a3b8';
+                graphCtx.setLineDash([5, 4]);
+                graphCtx.lineWidth = 2;
+                graphCtx.beginPath();
+                for (let i = 0; i <= 60; i++) {
+                    const t = i / 60;
+                    const x = padL + t * pw;
+                    const y = toY(curveY(t, peakNoCat));
+                    if (i === 0) graphCtx.moveTo(x, y);
+                    else graphCtx.lineTo(x, y);
+                }
+                graphCtx.stroke();
+                graphCtx.restore();
+
+                // 現在の経路（実線）
+                graphCtx.strokeStyle = '#059669';
+                graphCtx.lineWidth = 2.8;
+                graphCtx.beginPath();
+                for (let i = 0; i <= 60; i++) {
+                    const t = i / 60;
+                    const x = padL + t * pw;
+                    const y = toY(curveY(t, peakCur));
+                    if (i === 0) graphCtx.moveTo(x, y);
+                    else graphCtx.lineTo(x, y);
+                }
+                graphCtx.stroke();
+
+                // 反応エンタルピー ΔH 表示（右側）
+                const xH = padL + pw * 0.85;
+                const yReact = toY(reactE);
+                const yProd = toY(prodE);
+
+                graphCtx.save();
+                graphCtx.strokeStyle = 'rgba(37, 99, 235, 0.45)';
+                graphCtx.setLineDash([4, 4]);
+                graphCtx.lineWidth = 1.4;
+                // 反応物の水平点線
+                graphCtx.beginPath();
+                graphCtx.moveTo(padL, yReact);
+                graphCtx.lineTo(xH + 12, yReact);
+                graphCtx.stroke();
+                // 生成物の水平点線
+                graphCtx.beginPath();
+                graphCtx.moveTo(padL, yProd);
+                graphCtx.lineTo(xH + 12, yProd);
+                graphCtx.stroke();
+                graphCtx.restore();
+
+                // ΔH の両矢印
+                graphCtx.strokeStyle = '#2563eb';
+                graphCtx.lineWidth = 2.2;
+                graphCtx.beginPath();
+                graphCtx.moveTo(xH, yReact);
+                graphCtx.lineTo(xH, yProd);
+                graphCtx.stroke();
+
+                graphCtx.fillStyle = '#2563eb';
+                graphCtx.beginPath();
+                graphCtx.moveTo(xH, yReact);
+                graphCtx.lineTo(xH - 3.5, yReact + 6);
+                graphCtx.lineTo(xH + 3.5, yReact + 6);
+                graphCtx.closePath();
+                graphCtx.fill();
+                graphCtx.beginPath();
+                graphCtx.moveTo(xH, yProd);
+                graphCtx.lineTo(xH - 3.5, yProd - 6);
+                graphCtx.lineTo(xH + 3.5, yProd - 6);
+                graphCtx.closePath();
+                graphCtx.fill();
+
+                graphCtx.fillStyle = '#1d4ed8';
+                graphCtx.font = 'bold 11px "Noto Sans JP", sans-serif';
+                graphCtx.textAlign = 'right';
+                graphCtx.fillText('ΔH (一定)', xH - 6, (yReact + yProd) / 2 + 4);
+                graphCtx.textAlign = 'left';
+                graphCtx.fillStyle = '#475569';
+                graphCtx.fillText('反応物', padL + 4, yReact + 14);
+                graphCtx.textAlign = 'right';
+                graphCtx.fillText('生成物', xH - 6, yProd + 14);
+
+                // 活性化エネルギー Ea の表示
+                const peakX = padL + 0.45 * pw;
+                const peakY = toY(peakCur);
+                graphCtx.strokeStyle = '#dc2626';
+                graphCtx.lineWidth = 2;
+                graphCtx.beginPath();
+                graphCtx.moveTo(peakX, peakY);
+                graphCtx.lineTo(peakX, yReact);
+                graphCtx.stroke();
+                graphCtx.fillStyle = '#dc2626';
+                graphCtx.fillText(`Eₐ = ${eaKJ} kJ/mol`, peakX + 6, (peakY + yReact) / 2 + 4);
+
+                graphCtx.fillStyle = '#475569';
+                graphCtx.font = '11px Inter, sans-serif';
+                graphCtx.textAlign = 'right';
+                graphCtx.fillText('反応の進行', padL + pw, h - 8);
+                graphCtx.textAlign = 'left';
+                graphCtx.fillText('エネルギー', 6, 15);
+                return;
+            }
+
+            // モード①・③：マクスウェル-ボルツマン運動エネルギー分布
+            const maxE = 150;
+            // 分布関数 f(E, T) = (E / (kT)^2) * exp(-E / kT) の教育用スケール
+            const mbDist = (E, T) => {
+                const kT = 22.0 * (T / 300);
+                return (E / (kT * kT)) * Math.exp(-E / kT);
+            };
+            const peakNorm = mbDist(22.0, 300);
+
+            // 1. E >= Ea の塗りつぶし領域（有効分子割合）
+            const startX = padL + (eaKJ / maxE) * pw;
+            graphCtx.fillStyle = 'rgba(245, 158, 11, 0.35)';
+            graphCtx.beginPath();
+            graphCtx.moveTo(startX, padT + ph);
+            for (let E = eaKJ; E <= maxE; E += 1) {
+                const x = padL + (E / maxE) * pw;
+                const y = padT + ph - (mbDist(E, tempK) / (peakNorm * 1.45)) * ph;
+                graphCtx.lineTo(x, y);
+            }
+            graphCtx.lineTo(padL + pw, padT + ph);
+            graphCtx.closePath();
+            graphCtx.fill();
+
+            // 2. 基準温度 300 K の破線
+            graphCtx.save();
+            graphCtx.strokeStyle = '#94a3b8';
+            graphCtx.setLineDash([4, 4]);
+            graphCtx.lineWidth = 1.6;
+            graphCtx.beginPath();
+            for (let E = 0; E <= maxE; E += 2) {
+                const x = padL + (E / maxE) * pw;
+                const y = padT + ph - (mbDist(E, 300) / (peakNorm * 1.45)) * ph;
+                if (E === 0) graphCtx.moveTo(x, y);
+                else graphCtx.lineTo(x, y);
+            }
+            graphCtx.stroke();
+            graphCtx.restore();
+
+            // 3. 現在の温度の分布曲線（実線）
+            graphCtx.strokeStyle = '#059669';
+            graphCtx.lineWidth = 2.6;
+            graphCtx.beginPath();
+            for (let E = 0; E <= maxE; E += 2) {
+                const x = padL + (E / maxE) * pw;
+                const y = padT + ph - (mbDist(E, tempK) / (peakNorm * 1.45)) * ph;
+                if (E === 0) graphCtx.moveTo(x, y);
+                else graphCtx.lineTo(x, y);
+            }
+            graphCtx.stroke();
+
+            // 4. 活性化エネルギー Ea の縦しきい線
+            graphCtx.strokeStyle = '#dc2626';
+            graphCtx.lineWidth = 2;
+            graphCtx.beginPath();
+            graphCtx.moveTo(startX, padT + 10);
+            graphCtx.lineTo(startX, padT + ph);
+            graphCtx.stroke();
+
+            graphCtx.fillStyle = '#dc2626';
+            graphCtx.font = 'bold 11px "Noto Sans JP", sans-serif';
+            graphCtx.textAlign = 'center';
+            graphCtx.fillText(`Eₐ = ${eaKJ} kJ/mol`, startX, padT + 8);
+
+            graphCtx.fillStyle = '#b45309';
+            graphCtx.textAlign = 'left';
+            if (startX + 6 < padL + pw - 40) {
+                graphCtx.fillText('反応可能 (E ≥ Eₐ)', startX + 6, padT + ph - 12);
+            }
+
+            graphCtx.fillStyle = '#475569';
+            graphCtx.font = '11px Inter, sans-serif';
+            graphCtx.textAlign = 'right';
+            graphCtx.fillText('分子の運動エネルギー E [kJ/mol]', padL + pw, h - 8);
+            graphCtx.textAlign = 'left';
+            graphCtx.fillText('分子の割合', 6, 15);
+        }
+
+        window.onload = function() {
+            resizeCanvases();
+            updateAll();
+            lastTime = performance.now();
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>
