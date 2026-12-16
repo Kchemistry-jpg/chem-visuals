@@ -193,7 +193,7 @@
                             <span class="text-xs sm:text-sm font-bold text-slate-800">実験室の室温 <i>t</i><sub>室</sub></span>
                             <span class="text-sm font-bold text-blue-600"><span id="corr-disp-troom">20</span> ℃（蒸気圧 <span id="corr-disp-pvap">16.2</span> kPa）</span>
                         </div>
-                        <input type="range" id="corr-range-troom" min="10" max="30" step="5" value="20" class="w-full mb-2" oninput="updateCorrParams()">
+                        <input type="range" id="corr-range-troom" min="10" max="30" step="1" value="20" class="w-full mb-2" oninput="updateCorrParams()">
                         <div class="flex flex-wrap gap-1.5">
                             <button onclick="setCorrRoomTemp(10)" class="px-2 py-1 text-xs bg-white border border-slate-300 rounded hover:bg-blue-50 font-medium">10℃ (冬: 10.1 kPa)</button>
                             <button onclick="setCorrRoomTemp(20)" class="px-2 py-1 text-xs bg-white border border-slate-300 rounded hover:bg-blue-50 font-medium">20℃ (標準: 16.2 kPa)</button>
