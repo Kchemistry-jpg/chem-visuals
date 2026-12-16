@@ -99,7 +99,7 @@
         <div class="max-w-6xl mx-auto px-4 py-4">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
                 <div class="flex items-center gap-2.5">
-                    <span class="bg-blue-600 text-white text-xs font-bold px-2.5 py-1 rounded">高校化学アニメーション教材</span>
+                    <span class="bg-blue-600 text-white text-xs font-bold px-2.5 py-1 rounded tracking-wide">ChemVisuals Lab</span>
                     <h1 class="text-xl sm:text-2xl font-bold text-slate-900">デュマ法による分子量の測定（ヘキサン）</h1>
                 </div>
                 <span class="text-xs text-slate-500 font-medium">第Ⅰ章 物質の状態｜第2節 気体の性質（実験2）</span>
@@ -217,20 +217,20 @@
 
             <!-- モード③：実験条件シミュレーター -->
             <div id="controls-simulator" class="hidden space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                     <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
                         <div class="flex justify-between text-xs font-bold mb-1">
                             <span>フラスコ体積 <i>V</i></span>
                             <span class="text-blue-600"><span id="sim-disp-v">265</span> mL</span>
                         </div>
-                        <input type="range" id="sim-range-v" min="200" max="400" step="5" value="265" class="w-full" oninput="updateSimulator()">
+                        <input type="range" id="sim-range-v" min="200" max="400" step="1" value="265" class="w-full" oninput="updateSimulator()">
                     </div>
                     <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
                         <div class="flex justify-between text-xs font-bold mb-1">
                             <span>湯浴の温度 <i>t</i><sub>湯</sub></span>
                             <span class="text-rose-600"><span id="sim-disp-tbath">90</span> ℃</span>
                         </div>
-                        <input type="range" id="sim-range-tbath" min="75" max="98" step="1" value="90" class="w-full" oninput="updateSimulator()">
+                        <input type="range" id="sim-range-tbath" min="65" max="98" step="1" value="90" class="w-full" oninput="updateSimulator()">
                     </div>
                     <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
                         <div class="flex justify-between text-xs font-bold mb-1">
@@ -245,6 +245,18 @@
                             <span class="text-purple-600"><span id="sim-disp-p">1.013</span> ×10<sup>5</sup> Pa</span>
                         </div>
                         <input type="range" id="sim-range-p" min="0.980" max="1.030" step="0.001" value="1.013" class="w-full" oninput="updateSimulator()">
+                    </div>
+                    <div class="bg-amber-50/70 p-3 rounded-lg border border-amber-300">
+                        <div class="flex justify-between items-center text-xs font-bold mb-1">
+                            <span>質量差 <i>w</i><sub>2</sub> &minus; <i>w</i><sub>1</sub></span>
+                            <span class="text-amber-700"><span id="sim-disp-dw">0.648</span> g</span>
+                        </div>
+                        <input type="range" id="sim-range-dw" min="0.400" max="1.200" step="0.001" value="0.648" class="w-full" oninput="updateSimulator()">
+                        <div class="mt-1.5 flex justify-end">
+                            <button onclick="setIdealDeltaW()" class="px-2 py-0.5 text-[10px] bg-white border border-amber-300 rounded text-amber-800 hover:bg-amber-100 font-bold transition">
+                                理論値86.0基準に自動セット
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -270,6 +282,25 @@
                         <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span> ヘキサン気体分子（C<sub>6</sub>H<sub>14</sub>）</span>
                         <span class="flex items-center gap-1.5"><span class="w-3.5 h-2 rounded bg-amber-500/80 border border-amber-300 inline-block"></span> 液体ヘキサン</span>
                         <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-400 inline-block"></span> 空気分子（N<sub>2</sub>, O<sub>2</sub>：平均分子量 28.8）</span>
+                    </div>
+                </div>
+
+                <!-- モード③専用：グラフ下部のリアルタイム測定値＆補正後分子量サマリーバー -->
+                <div id="canvas-sim-summary" class="hidden px-4 py-3 bg-slate-900 text-white border-t border-slate-700 grid grid-cols-3 gap-2 text-center">
+                    <div class="bg-slate-800/90 rounded-lg py-2 px-2 border border-slate-700">
+                        <div class="text-[11px] text-slate-400">質量差 w<sub>2</sub> − w<sub>1</sub></div>
+                        <div class="text-sm sm:text-base font-mono font-bold text-sky-300"><span id="bar-w-raw">0.648</span> g</div>
+                    </div>
+                    <div class="bg-slate-800/90 rounded-lg py-2 px-2 border border-rose-500/40">
+                        <div class="text-[11px] text-rose-300">補正前の分子量</div>
+                        <div class="text-sm sm:text-base font-mono font-bold text-rose-400"><span id="bar-m-raw">73.8</span></div>
+                    </div>
+                    <div class="bg-emerald-950/80 rounded-lg py-2 px-2 border border-emerald-500/60">
+                        <div class="text-[11px] text-emerald-300 font-bold">補正後の分子量（+w<sub>a</sub>）</div>
+                        <div class="text-sm sm:text-base font-mono font-bold text-emerald-400">
+                            <span id="bar-m-corr">86.0</span>
+                            <span id="bar-bath-warn" class="hidden text-[10px] text-amber-300 block font-sans">※沸点68.7℃未満</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -546,6 +577,7 @@
 
             document.getElementById('side-flow').classList.toggle('hidden', mode !== 'flow');
             document.getElementById('side-calc').classList.toggle('hidden', mode === 'flow');
+            document.getElementById('canvas-sim-summary').classList.toggle('hidden', mode !== 'simulator');
 
             const panelTitle = document.getElementById('panel-title');
             const headerTitle = document.getElementById('canvas-header-title');
@@ -563,7 +595,7 @@
             } else {
                 panelTitle.textContent = '🎛️ 実験条件パラメータの設定（自由シミュレーション）';
                 headerTitle.textContent = '📊 実験条件と分子量のシミュレーション';
-                headerBadge.textContent = 'スライダーを動かして誤差の変化を確認';
+                headerBadge.textContent = '実測値（V, t, P, w₂−w₁）を動かして分子量を算出';
                 updateSimulator();
             }
         }
@@ -729,7 +761,28 @@
             document.getElementById('corr-disp-troom').textContent = corrRoomTemp;
             document.getElementById('corr-disp-pvap').textContent = pVapKpa.toFixed(1);
 
-            calculateAndDisplayDumas(265, 90, corrRoomTemp, 1.013);
+            calculateAndDisplayDumas(265, 90, corrRoomTemp, 1.013, null);
+        }
+
+        // 理論分子量 86.0 になる理想的な質量差 w2 - w1 を計算してスライダーにセット
+        function setIdealDeltaW() {
+            const vMl = parseInt(document.getElementById('sim-range-v').value, 10);
+            const tBath = parseInt(document.getElementById('sim-range-tbath').value, 10);
+            const tRoom = parseInt(document.getElementById('sim-range-troom').value, 10);
+            const p105 = parseFloat(document.getElementById('sim-range-p').value);
+
+            const V = vMl / 1000.0;
+            const P = p105 * 1e5;
+            const T_bath = 273.15 + tBath;
+            const T_room = 273.15 + tRoom;
+            const pVap = HEXANE_VP[tRoom] * 1e3;
+
+            const wTrue = (P * V * M_HEXANE) / (R_CONST * T_bath);
+            const wAir = (pVap * V * M_AIR) / (R_CONST * T_room);
+            const idealDw = Math.max(0.400, Math.min(1.200, wTrue - wAir));
+
+            document.getElementById('sim-range-dw').value = idealDw.toFixed(3);
+            updateSimulator();
         }
 
         // モード③（条件シミュレーター）更新
@@ -738,31 +791,39 @@
             const tBath = parseInt(document.getElementById('sim-range-tbath').value, 10);
             const tRoom = parseInt(document.getElementById('sim-range-troom').value, 10);
             const p105 = parseFloat(document.getElementById('sim-range-p').value);
+            const customDw = parseFloat(document.getElementById('sim-range-dw').value);
 
             document.getElementById('sim-disp-v').textContent = vMl;
             document.getElementById('sim-disp-tbath').textContent = tBath;
             document.getElementById('sim-disp-troom').textContent = tRoom;
             document.getElementById('sim-disp-p').textContent = p105.toFixed(3);
+            document.getElementById('sim-disp-dw').textContent = customDw.toFixed(3);
 
-            calculateAndDisplayDumas(vMl, tBath, tRoom, p105);
+            calculateAndDisplayDumas(vMl, tBath, tRoom, p105, customDw);
         }
 
         // デュマ法物理量・分子量計算ロジック
-        function calculateAndDisplayDumas(vMl, tBath, tRoom, p105) {
+        function calculateAndDisplayDumas(vMl, tBath, tRoom, p105, customDw = null) {
             const V = vMl / 1000.0;          // [L]
             const P = p105 * 1e5;            // [Pa]
             const T_bath = 273.15 + tBath;   // [K]
             const T_room = 273.15 + tRoom;   // [K]
             const pVap = HEXANE_VP[tRoom] * 1e3; // [Pa]
 
-            // 手順④でフラスコを満たすヘキサン蒸気の真の質量 w_true [g]
-            const wTrue = (P * V * M_HEXANE) / (R_CONST * T_bath);
-
             // 室温で追い出された空気の質量 w_air [g]
             const wAir = (pVap * V * M_AIR) / (R_CONST * T_room);
 
-            // 天びんで測定される見かけの質量差 w2 - w1 = wTrue - wAir
-            const wRaw = wTrue - wAir;
+            // 見かけの質量差 w2 - w1 [g]（シミュレーターでは実測スライダー値を使用）
+            let wRaw;
+            if (customDw !== null && !isNaN(customDw)) {
+                wRaw = customDw;
+            } else {
+                const wIdealTrue = (P * V * M_HEXANE) / (R_CONST * T_bath);
+                wRaw = wIdealTrue - wAir;
+            }
+
+            // 空気追い出し補正後の真のヘキサン質量 w_true = (w2 - w1) + w_air
+            const wTrue = wRaw + wAir;
 
             // 補正なしで計算した分子量 M_raw
             const mRaw = (wRaw * R_CONST * T_bath) / (P * V);
@@ -782,6 +843,15 @@
 
             document.getElementById('calc-w-true').textContent = wTrue.toFixed(3);
             document.getElementById('calc-m-corr').textContent = mCorr.toFixed(1);
+
+            // グラフ下サマリーバーの数値もリアルタイム同期
+            const barWRaw = document.getElementById('bar-w-raw');
+            if (barWRaw) {
+                barWRaw.textContent = wRaw.toFixed(3);
+                document.getElementById('bar-m-raw').textContent = mRaw.toFixed(1);
+                document.getElementById('bar-m-corr').textContent = mCorr.toFixed(1);
+                document.getElementById('bar-bath-warn').classList.toggle('hidden', tBath >= 69);
+            }
 
             return { V, P, T_bath, T_room, pVap, wTrue, wAir, wRaw, mRaw, mCorr };
         }
@@ -1140,14 +1210,14 @@
             const tBath = parseInt(document.getElementById('sim-range-tbath').value, 10);
             const tRoom = parseInt(document.getElementById('sim-range-troom').value, 10);
             const p105 = parseFloat(document.getElementById('sim-range-p').value);
+            const customDw = parseFloat(document.getElementById('sim-range-dw').value);
 
-            const res = calculateAndDisplayDumas(vMl, tBath, tRoom, p105);
+            const res = calculateAndDisplayDumas(vMl, tBath, tRoom, p105, customDw);
 
             const padL = 65, padR = 35, padT = 45, padB = 55;
             const pw = w - padL - padR;
             const ph = h - padT - padB;
-            const maxM = 100;
-
+            const maxM = Math.max(100, Math.ceil((res.mCorr + 10) / 20) * 20);
             // グリッド
             ctx.strokeStyle = '#334155';
             ctx.lineWidth = 1;
