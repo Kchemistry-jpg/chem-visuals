@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>化学反応の速さと濃度｜高校化学アニメーション教材</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+        /* 数式・化学式のインライン表示崩れ防止 */
+        .chem-inline {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            white-space: nowrap;
+            font-weight: 600;
+            color: #0f172a;
+        }
+        /* 分数表示用スタイル */
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 3px;
+            font-size: 0.9em;
+            line-height: 1.15;
+        }
+        .frac-top {
+            border-bottom: 1.5px solid #1e293b;
+            padding: 0 4px 2px;
+        }
+        .frac-bottom {
+            padding: 2px 4px 0;
+        }
+        /* スライダーの共通デザイン */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 7px;
+            border-radius: 9999px;
+            background: #cbd5e1;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        .tab-active {
+            background-color: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+        }
+        .tab-inactive {
+            background-color: #ffffff;
+            color: #475569;
+            border-color: #cbd5e1;
+        }
+        .tab-inactive:hover {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- トップタイトル＆シリーズナビゲーション -->
+    <header class="bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="bg-blue-600 text-white text-xs font-bold px-2.5 py-1 rounded tracking-wide">ChemVisuals Lab</span>
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-900">化学反応の速さと濃度</h1>
+                </div>
+                <span class="text-xs text-slate-500 font-medium">第Ⅱ章 物質の変化と平衡｜第3節 化学反応の速さ</span>
+            </div>
+
+            <!-- 実験モード切替タブ（hs-physics.com 風の上部タブ） -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button id="tab-bimolecular" onclick="switchScenario('bimolecular')" class="tab-active py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center whitespace-nowrap overflow-hidden text-ellipsis">
+                    ① 二次反応（H<sub>2</sub> + I<sub>2</sub> → 2HI）
+                </button>
+                <button id="tab-firstorder" onclick="switchScenario('firstorder')" class="tab-inactive py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center whitespace-nowrap overflow-hidden text-ellipsis">
+                    ② 一次反応（2H<sub>2</sub>O<sub>2</sub> → 2H<sub>2</sub>O + O<sub>2</sub>）
+                </button>
+                <button id="tab-compare3" onclick="switchScenario('compare3')" class="tab-inactive py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center whitespace-nowrap overflow-hidden text-ellipsis">
+                    ③ 教科書 図7 並列比較（1倍 vs 2倍 vs 4倍）
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインワークスペース -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-5 space-y-5">
+
+        <!-- 1. 初期条件・パラメータの設定パネル -->
+        <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5">
+            <h2 class="text-sm font-bold text-slate-700 border-b border-slate-100 pb-2 mb-4 flex items-center justify-between">
+                <span>⚙️ 初期条件・パラメータの設定</span>
+                <span id="scenario-formula-badge" class="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded border border-blue-200">
+                    反応速度式：v = k [H₂] [I₂]
+                </span>
+            </h2>
+
+            <!-- パラメータ操作エリア（シナリオごとに動的切替） -->
+            <div id="controls-bimolecular" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <!-- [H2] 設定 -->
+                <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <span class="text-xs sm:text-sm font-bold text-slate-800">水素の初濃度 [H<sub>2</sub>]<sub>0</sub></span>
+                        <span class="text-sm font-bold text-blue-600"><span id="disp-h2">1.0</span> mol/L</span>
+                    </div>
+                    <input type="range" id="range-h2" min="0.5" max="2.5" step="0.5" value="1.0" class="w-full mb-2" oninput="onParamChange()">
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="setSliderVal('range-h2', 1.0)" class="px-2 py-1 text-xs bg-white border border-slate-300 rounded hover:bg-blue-50 font-medium">1.0 mol/L (基準)</button>
+                        <button onclick="setSliderVal('range-h2', 2.0)" class="px-2 py-1 text-xs bg-white border border-slate-300 rounded hover:bg-blue-50 font-medium">2.0 mol/L (2倍)</button>
+                    </div>
+                </div>
+
+                <!-- [I2] 設定 -->
+                <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <span class="text-xs sm:text-sm font-bold text-slate-800">ヨウ素の初濃度 [I<sub>2</sub>]<sub>0</sub></span>
+                        <span class="text-sm font-bold text-purple-600"><span id="disp-i2">1.0</span> mol/L</span>
+                    </div>
+                    <input type="range" id="range-i2" min="0.5" max="2.5" step="0.5" value="1.0" class="w-full mb-2" oninput="onParamChange()">
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="setSliderVal('range-i2', 1.0)" class="px-2 py-1 text-xs bg-white border border-slate-300 rounded hover:bg-purple-50 font-medium">1.0 mol/L (基準)</button>
+                        <button onclick="setSliderVal('range-i2', 2.0)" class="px-2 py-1 text-xs bg-white border border-slate-300 rounded hover:bg-purple-50 font-medium">2.0 mol/L (2倍)</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="controls-firstorder" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <!-- [H2O2] 設定 -->
+                <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <span class="text-xs sm:text-sm font-bold text-slate-800">過酸化水素の初濃度 [H<sub>2</sub>O<sub>2</sub>]<sub>0</sub></span>
+                        <span class="text-sm font-bold text-blue-600"><span id="disp-h2o2">1.50</span> mol/L</span>
+                    </div>
+                    <input type="range" id="range-h2o2" min="0.50" max="3.00" step="0.25" value="1.50" class="w-full mb-2" oninput="onParamChange()">
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="setSliderVal('range-h2o2', 0.75)" class="px-2 py-1 text-xs bg-white border border-slate-300 rounded hover:bg-blue-50 font-medium">0.75 mol/L</button>
+                        <button onclick="setSliderVal('range-h2o2', 1.50)" class="px-2 py-1 text-xs bg-white border border-slate-300 rounded hover:bg-blue-50 font-medium">1.50 mol/L (教科書表2)</button>
+                        <button onclick="setSliderVal('range-h2o2', 3.00)" class="px-2 py-1 text-xs bg-white border border-slate-300 rounded hover:bg-blue-50 font-medium">3.00 mol/L (2倍)</button>
+                    </div>
+                </div>
+
+                <!-- 速度定数 k 設定 -->
+                <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <span class="text-xs sm:text-sm font-bold text-slate-800">反応速度定数 <i>k</i>（温度・触媒条件）</span>
+                        <span class="text-sm font-bold text-emerald-600"><span id="disp-k">0.10</span> /s</span>
+                    </div>
+                    <input type="range" id="range-k" min="0.05" max="0.25" step="0.05" value="0.10" class="w-full mb-2" oninput="onParamChange()">
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="setSliderVal('range-k', 0.10)" class="px-2 py-1 text-xs bg-white border border-slate-300 rounded hover:bg-emerald-50 font-medium">k = 0.10 /s (基準)</button>
+                        <button onclick="setSliderVal('range-k', 0.20)" class="px-2 py-1 text-xs bg-white border border-slate-300 rounded hover:bg-emerald-50 font-medium">k = 0.20 /s (高温/触媒増)</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="controls-compare3" class="hidden mb-4 bg-blue-50/70 border border-blue-200 rounded-lg p-3 text-xs sm:text-sm text-slate-700">
+                <strong>教科書 p.136 図7「物質の濃度と衝突回数」の同時比較実験：</strong>
+                同じ体積・同じ温度の3つの反応容器（(a) 基準濃度、(b) [H<sub>2</sub>] のみ2倍、(c) [H<sub>2</sub>] と [I<sub>2</sub>] をともに2倍）を同時にスタートし、単位時間あたりの有効衝突回数（反応速度）が <strong>1 : 2 : 4</strong> になる様子を比較します。
+            </div>
+
+            <!-- 共通再生コントロールバー（hs-physics.com スタイル） -->
+            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="btn-start" onclick="togglePlay()" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+                        ▶ スタート
+                    </button>
+                    <button onclick="stepForward()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold text-xs sm:text-sm transition" title="一時停止中に0.1秒進めます">
+                        ⏭ コマ送り
+                    </button>
+                    <button onclick="resetSim()" class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-bold text-xs sm:text-sm transition">
+                        ↺ リセット
+                    </button>
+                </div>
+
+                <!-- 再生速度ボタン群 -->
+                <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                    <span class="font-bold text-slate-600 mr-1">再生速度:</span>
+                    <button onclick="setSpeed(0.2)" class="speed-btn px-2 py-1 rounded border border-slate-300 bg-white hover:bg-slate-50" data-speed="0.2">0.2x (スロー)</button>
+                    <button onclick="setSpeed(0.5)" class="speed-btn px-2 py-1 rounded border border-slate-300 bg-white hover:bg-slate-50" data-speed="0.5">0.5x</button>
+                    <button onclick="setSpeed(1.0)" class="speed-btn px-2 py-1 rounded border border-blue-600 bg-blue-600 text-white font-bold" data-speed="1">1.0x (標準)</button>
+                    <button onclick="setSpeed(2.0)" class="speed-btn px-2 py-1 rounded border border-slate-300 bg-white hover:bg-slate-50" data-speed="2">2.0x (倍速)</button>
+                </div>
+
+                <!-- 表示オプションチェックボックス -->
+                <div class="flex items-center gap-3 text-xs font-medium text-slate-700">
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="chk-trail" checked class="rounded text-blue-600">
+                        <span>衝突フラッシュ</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="chk-vector" class="rounded text-blue-600">
+                        <span>速度ベクトル(矢印)</span>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. シミュレーション画面 ＆ リアルタイム数値モニター -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- シミュレーションキャンバス (7/12) -->
+            <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                <div class="px-4 py-2.5 bg-slate-800 text-white flex justify-between items-center text-xs">
+                    <span class="font-bold">🔬 シミュレーション画面（分子運動と有効衝突）</span>
+                    <span id="sim-status-msg" class="text-amber-300 font-semibold">「スタート」を押して反応を開始してください</span>
+                </div>
+
+                <!-- 数値ステータスバー -->
+                <div class="grid grid-cols-3 bg-slate-50 border-b border-slate-200 divide-x divide-slate-200 text-center py-2">
+                    <div>
+                        <div class="text-[11px] text-slate-500">経過時間 <i>t</i></div>
+                        <div class="text-sm sm:text-base font-mono font-bold text-slate-900"><span id="stat-time">0.00</span> s</div>
+                    </div>
+                    <div>
+                        <div class="text-[11px] text-slate-500" id="stat-label-2">現在の反応物濃度</div>
+                        <div class="text-sm sm:text-base font-mono font-bold text-blue-600" id="stat-val-2">1.00 mol/L</div>
+                    </div>
+                    <div>
+                        <div class="text-[11px] text-slate-500" id="stat-label-3">瞬間の反応速度 <i>v</i></div>
+                        <div class="text-sm sm:text-base font-mono font-bold text-emerald-600" id="stat-val-3">0.100 mol/(L·s)</div>
+                    </div>
+                </div>
+
+                <!-- 描画キャンバス -->
+                <div class="relative w-full h-[340px] sm:h-[380px] bg-slate-950" id="sim-wrapper">
+                    <canvas id="simCanvas" class="w-full h-full block"></canvas>
+                </div>
+
+                <!-- 凡例フッター -->
+                <div id="legend-bar" class="px-4 py-2 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                    <div class="flex items-center gap-4">
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-500 inline-block"></span> H<sub>2</sub> 分子</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-purple-600 inline-block"></span> I<sub>2</sub> 分子</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> HI 分子（生成物）</span>
+                    </div>
+                    <span class="text-[11px] text-slate-400">※ 黄色発光＝活性化エネルギー以上の有効衝突</span>
+                </div>
+            </div>
+
+            <!-- リアルタイム運動・濃度グラフ (5/12) -->
+            <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between">
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h3 class="text-sm font-bold text-slate-800">📈 反応経過グラフ（理論曲線と実測点）</h3>
+                        <div class="flex rounded-lg border border-slate-300 overflow-hidden text-xs">
+                            <button id="gmode-conc" onclick="setGraphMode('conc')" class="px-2.5 py-1 bg-blue-600 text-white font-bold">[H<sub>2</sub>] − <i>t</i></button>
+                            <button id="gmode-rate" onclick="setGraphMode('rate')" class="px-2.5 py-1 bg-white text-slate-600 hover:bg-slate-50 font-medium"><i>v</i> − <i>t</i></button>
+                        </div>
+                    </div>
+
+                    <div class="w-full h-[270px] sm:h-[300px] relative bg-slate-50 rounded-lg border border-slate-200">
+                        <canvas id="graphCanvas" class="w-full h-full block"></canvas>
+                    </div>
+                </div>
+
+                <p class="text-[11px] text-slate-500 mt-2.5 leading-relaxed">
+                    ※ <strong>薄い破線</strong>は反応速度式から導かれる理論曲線、<strong>●点</strong>は現在のシミュレーション時刻における実測値をリアルタイムにプロットしています。
+                </p>
+            </div>
+        </section>
+
+        <!-- 3. この現象の解説と化学公式（hs-physics.com 風の解説カード） -->
+        <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 border-b border-slate-200 pb-2.5 mb-4">
+                📖 この反応の解説と化学公式・学習ポイント
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-700 leading-relaxed">
+                <!-- 左側：公式と定義 -->
+                <div class="space-y-3">
+                    <div class="bg-blue-50/70 border border-blue-200 rounded-lg p-3.5">
+                        <div class="font-bold text-blue-900 mb-1">1. 反応速度の定義と反応速度式</div>
+                        <p class="text-xs sm:text-sm mb-2.5">
+                            一定体積中で反応物 <span class="chem-inline">A</span> が減少し、生成物 <span class="chem-inline">B</span> が生じるとき、反応速度 <span class="chem-inline"><i>v</i></span> は単位時間あたりの濃度変化量で表されます。
+                        </p>
+                        <div class="bg-white px-3 py-2.5 rounded border border-blue-100 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-semibold text-slate-900">
+                            <span class="inline-flex items-center">
+                                <i>v</i>&nbsp;=&nbsp;&minus;
+                                <span class="frac">
+                                    <span class="frac-top">&Delta;[A]</span>
+                                    <span class="frac-bottom">&Delta;<i>t</i></span>
+                                </span>
+                                &nbsp;=&nbsp;
+                                <span class="frac">
+                                    <span class="frac-top">&Delta;[B]</span>
+                                    <span class="frac-bottom">&Delta;<i>t</i></span>
+                                </span>
+                            </span>
+                            <span class="chem-inline"><i>v</i> = <i>k</i>[A]<sup><i>x</i></sup>[B]<sup><i>y</i></sup></span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-3.5">
+                        <div class="font-bold text-slate-900 mb-1">2. 濃度と衝突回数の関係（衝突説）</div>
+                        <p class="text-xs sm:text-sm">
+                            化学反応は、粒子どうしが適切な向き・十分なエネルギー（活性化エネルギー以上）で衝突することで起こります。反応物の濃度を <span class="chem-inline"><i>n</i></span> 倍にすると、単位体積あたりの粒子数が <span class="chem-inline"><i>n</i></span> 倍になり、単位時間あたりの衝突回数も増加します。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 右側：重要チェックポイント -->
+                <div class="bg-amber-50/60 border border-amber-200 rounded-lg p-3.5 sm:p-4 space-y-2.5">
+                    <div class="font-bold text-amber-950 border-b border-amber-200/80 pb-1.5">
+                        💡 重要チェックポイント
+                    </div>
+                    <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+                        <li class="flex items-start gap-2">
+                            <span class="text-amber-600 font-bold shrink-0">●</span>
+                            <div>
+                                <strong class="text-slate-900">反応速度定数 <span class="chem-inline"><i>k</i></span> は濃度に依存しない：</strong>濃度を大きくしても <span class="chem-inline"><i>k</i></span> の値は一定です（グラフの傾きが大きくなるのは濃度 <span class="chem-inline">[A]</span> が増えたため）。<span class="chem-inline"><i>k</i></span> を変化させる要因は<strong>「温度」</strong>と<strong>「触媒の有無」</strong>のみです。
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-amber-600 font-bold shrink-0">●</span>
+                            <div>
+                                <strong class="text-slate-900">反応次数は実験で決まる：</strong><span class="chem-inline">2H<sub>2</sub>O<sub>2</sub> → 2H<sub>2</sub>O + O<sub>2</sub></span> の係数は <span class="chem-inline">2</span> ですが、反応速度式は一次反応 <span class="chem-inline"><i>v</i> = <i>k</i>[H<sub>2</sub>O<sub>2</sub>]</span> となります。化学反応式の係数と濃度の指数は必ずしも一致しません（多段階反応における律速段階による）。
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-amber-600 font-bold shrink-0">●</span>
+                            <div>
+                                <strong class="text-slate-900">接線の傾き＝瞬間の反応速度：</strong>反応が進行すると反応物濃度が減少するため、<span class="chem-inline">[A] &minus; <i>t</i></span> グラフの接線の傾き（絶対値）は時間とともに小さくなります。一次反応では初濃度によらず半減期 <span class="chem-inline"><i>t</i><sub>1/2</sub> = (ln 2) / <i>k</i></span> が一定となります。
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400 tracking-wide">
+        ChemVisuals — 高校化学シミュレーション
+    </footer>
+
+    <script>
+        /**
+         * 高校化学アニメーション教材：化学反応の速さと濃度
+         * 3つの学習シナリオ（二次反応・一次反応・教科書図7並列比較）を統合管理
+         */
+        const simCanvas = document.getElementById('simCanvas');
+        const simCtx = simCanvas.getContext('2d');
+        const graphCanvas = document.getElementById('graphCanvas');
+        const graphCtx = graphCanvas.getContext('2d');
+
+        // 状態変数
+        let scenario = 'bimolecular'; // 'bimolecular' | 'firstorder' | 'compare3'
+        let graphMode = 'conc';       // 'conc' | 'rate'
+        let isRunning = false;
+        let timeScale = 1.0;
+        let simTime = 0;
+        const MAX_TIME = 20.0;        // 1回の実験の最大時間 [s]
+
+        // パラメータ値
+        let initH2 = 1.0;
+        let initI2 = 1.0;
+        let initH2O2 = 1.50;
+        let kConst = 0.10;
+
+        // 粒子・エフェクト・履歴データ
+        let particles = [];
+        let containers = []; // compare3 用
+        let flashes = [];
+        let history = [];
+        let lastFrame = performance.now();
+
+        // キャンバス解像度調整
+        function resizeCanvases() {
+            const dpr = window.devicePixelRatio || 1;
+            
+            const simRect = simCanvas.parentElement.getBoundingClientRect();
+            simCanvas.width = simRect.width * dpr;
+            simCanvas.height = simRect.height * dpr;
+            simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const graphRect = graphCanvas.parentElement.getBoundingClientRect();
+            graphCanvas.width = graphRect.width * dpr;
+            graphCanvas.height = graphRect.height * dpr;
+            graphCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            drawAll();
+        }
+
+        window.addEventListener('resize', resizeCanvases);
+
+        // シナリオ切替
+        function switchScenario(newScenario) {
+            scenario = newScenario;
+            
+            // タブスタイル更新
+            ['bimolecular', 'firstorder', 'compare3'].forEach(id => {
+                const el = document.getElementById('tab-' + id);
+                if (id === newScenario) {
+                    el.className = 'tab-active py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center';
+                } else {
+                    el.className = 'tab-inactive py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center';
+                }
+            });
+
+            // コントロールパネル切替
+            document.getElementById('controls-bimolecular').classList.toggle('hidden', newScenario !== 'bimolecular');
+            document.getElementById('controls-firstorder').classList.toggle('hidden', newScenario !== 'firstorder');
+            document.getElementById('controls-compare3').classList.toggle('hidden', newScenario !== 'compare3');
+
+            // バッジと凡例更新
+            const badge = document.getElementById('scenario-formula-badge');
+            const legend = document.getElementById('legend-bar');
+            const btnC = document.getElementById('gmode-conc');
+
+            if (newScenario === 'bimolecular') {
+                badge.textContent = '二次反応：v = k [H₂] [I₂]';
+                btnC.innerHTML = '[H<sub>2</sub>] − <i>t</i>';
+                legend.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-500 inline-block"></span> H₂ 分子</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-purple-600 inline-block"></span> I₂ 分子</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> HI 分子（生成物）</span>
+                    </div>
+                    <span class="text-[11px] text-slate-400">※ 黄色発光＝有効衝突</span>`;
+            } else if (newScenario === 'firstorder') {
+                badge.textContent = '一次反応：v = k [H₂O₂]';
+                btnC.innerHTML = '[H<sub>2</sub>O<sub>2</sub>] − <i>t</i>';
+                legend.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-sky-400 inline-block"></span> H₂O₂ 分子（反応物）</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span> O₂ 分子（発生気体）</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-500 inline-block"></span> H₂O 分子</span>
+                    </div>
+                    <span class="text-[11px] text-slate-400">※ 初濃度によらず半減期 t₁/₂ が一定</span>`;
+            } else {
+                badge.textContent = '図7比較：衝突回数比 1 : 2 : 4';
+                btnC.innerHTML = '衝突数 − <i>t</i>';
+                legend.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-500 inline-block"></span> H₂ 分子</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-purple-600 inline-block"></span> I₂ 分子</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span> 有効衝突カウント</span>
+                    </div>
+                    <span class="text-[11px] text-slate-400">※ 分子数を一定に保ち衝突頻度を比較</span>`;
+            }
+
+            resetSim();
+        }
+
+        function setSliderVal(id, val) {
+            document.getElementById(id).value = val;
+            onParamChange();
+        }
+
+        function onParamChange() {
+            initH2 = parseFloat(document.getElementById('range-h2').value);
+            initI2 = parseFloat(document.getElementById('range-i2').value);
+            initH2O2 = parseFloat(document.getElementById('range-h2o2').value);
+            kConst = parseFloat(document.getElementById('range-k').value);
+
+            document.getElementById('disp-h2').textContent = initH2.toFixed(1);
+            document.getElementById('disp-i2').textContent = initI2.toFixed(1);
+            document.getElementById('disp-h2o2').textContent = initH2O2.toFixed(2);
+            document.getElementById('disp-k').textContent = kConst.toFixed(2);
+
+            resetSim();
+        }
+
+        function setSpeed(spd) {
+            timeScale = spd;
+            document.querySelectorAll('.speed-btn').forEach(btn => {
+                if (parseFloat(btn.dataset.speed) === spd) {
+                    btn.className = 'speed-btn px-2 py-1 rounded border border-blue-600 bg-blue-600 text-white font-bold';
+                } else {
+                    btn.className = 'speed-btn px-2 py-1 rounded border border-slate-300 bg-white hover:bg-slate-50';
+                }
+            });
+        }
+
+        function setGraphMode(mode) {
+            graphMode = mode;
+            const btnC = document.getElementById('gmode-conc');
+            const btnR = document.getElementById('gmode-rate');
+            if (mode === 'conc') {
+                btnC.className = 'px-2.5 py-1 bg-blue-600 text-white font-bold';
+                btnR.className = 'px-2.5 py-1 bg-white text-slate-600 hover:bg-slate-50 font-medium';
+            } else {
+                btnR.className = 'px-2.5 py-1 bg-blue-600 text-white font-bold';
+                btnC.className = 'px-2.5 py-1 bg-white text-slate-600 hover:bg-slate-50 font-medium';
+            }
+            drawGraph();
+        }
+
+        function togglePlay() {
+            if (simTime >= MAX_TIME) {
+                resetSim();
+            }
+            isRunning = !isRunning;
+            updatePlayButton();
+        }
+
+        function updatePlayButton() {
+            const btn = document.getElementById('btn-start');
+            const msg = document.getElementById('sim-status-msg');
+            if (isRunning) {
+                btn.textContent = '❚❚ 一時停止';
+                btn.className = 'px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm shadow-sm transition';
+                msg.textContent = '反応進行中...（グラフの●点が現在値を追跡）';
+            } else {
+                btn.textContent = '▶ スタート';
+                btn.className = 'px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-sm transition';
+                msg.textContent = simTime >= MAX_TIME ? '観測終了（「リセット」で再実験）' : '一時停止中（「コマ送り」または「スタート」）';
+            }
+        }
+
+        // コマ送り機能（0.15秒分進める）
+        function stepForward() {
+            isRunning = false;
+            updatePlayButton();
+            if (simTime < MAX_TIME) {
+                stepPhysics(0.15);
+                drawAll();
+            }
+        }
+
+        // シミュレーション初期化
+        function resetSim() {
+            isRunning = false;
+            simTime = 0;
+            particles = [];
+            containers = [];
+            flashes = [];
+            history = [];
+
+            const rect = simCanvas.parentElement.getBoundingClientRect();
+            const w = rect.width || 600;
+            const h = rect.height || 360;
+
+            if (scenario === 'bimolecular') {
+                // 1.0 mol/L = 16粒子として配置
+                const nH2 = Math.round(initH2 * 16);
+                const nI2 = Math.round(initI2 * 16);
+                for (let i = 0; i < nH2; i++) particles.push(makeParticle('H2', 0, 0, w, h));
+                for (let i = 0; i < nI2; i++) particles.push(makeParticle('I2', 0, 0, w, h));
+            } else if (scenario === 'firstorder') {
+                // 1.0 mol/L = 24粒子として配置
+                const nH2O2 = Math.round(initH2O2 * 24);
+                for (let i = 0; i < nH2O2; i++) particles.push(makeParticle('H2O2', 0, 0, w, h));
+            } else if (scenario === 'compare3') {
+                // 3つの領域に分割
+                const boxW = w / 3;
+                const configs = [
+                    { label: '(a) 基準 [1×, 1×]', h2: 8, i2: 8, collisions: 0 },
+                    { label: '(b) [H₂] 2倍 [2×, 1×]', h2: 16, i2: 8, collisions: 0 },
+                    { label: '(c) 両方 2倍 [2×, 2×]', h2: 16, i2: 16, collisions: 0 }
+                ];
+                configs.forEach((cfg, idx) => {
+                    const x0 = idx * boxW;
+                    const boxParticles = [];
+                    for (let i = 0; i < cfg.h2; i++) boxParticles.push(makeParticle('H2', x0, 28, boxW, h - 28));
+                    for (let i = 0; i < cfg.i2; i++) boxParticles.push(makeParticle('I2', x0, 28, boxW, h - 28));
+                    containers.push({
+                        ...cfg,
+                        x0, w: boxW, y0: 28, h: h - 28,
+                        particles: boxParticles
+                    });
+                });
+            }
+
+            recordHistoryPoint();
+            updatePlayButton();
+            updateStatsDisplay();
+            drawAll();
+        }
+
+        function makeParticle(type, x0, y0, w, h) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 95 + Math.random() * 50;
+            const radius = type === 'I2' ? 9.5 : (type === 'H2O2' ? 8.5 : 6.5);
+            return {
+                type,
+                x: x0 + radius + Math.random() * Math.max(10, w - radius * 2),
+                y: y0 + radius + Math.random() * Math.max(10, h - radius * 2),
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                radius,
+                cooldown: 0
+            };
+        }
+
+        // 理論値計算関数（破線グラフと統計表示の基準）
+        function getTheoreticalValues(t) {
+            if (scenario === 'bimolecular') {
+                // 二次反応 (v = k_eff [H2][I2]) の数値積分または解析解
+                const kEff = 0.08;
+                const a = initH2;
+                const b = initI2;
+                let h2Now, i2Now;
+                if (Math.abs(a - b) < 1e-5) {
+                    h2Now = a / (1 + a * kEff * t);
+                    i2Now = h2Now;
+                } else {
+                    const expTerm = Math.exp((a - b) * kEff * t);
+                    h2Now = (a * (a - b)) / (a - b * expTerm);
+                    i2Now = b - (a - h2Now);
+                }
+                const rateNow = kEff * h2Now * i2Now;
+                return { c1: h2Now, c2: i2Now, rate: rateNow };
+            } else if (scenario === 'firstorder') {
+                // 一次反応 [H2O2] = [H2O2]_0 * exp(-kt)
+                const cNow = initH2O2 * Math.exp(-kConst * t);
+                const rateNow = kConst * cNow;
+                return { c1: cNow, c2: initH2O2 - cNow, rate: rateNow };
+            } else {
+                // compare3: 累積衝突数の理論比 (1 : 2 : 4)
+                return { c1: 1.5 * t, c2: 3.0 * t, c3: 6.0 * t, rate: 1.0 };
+            }
+        }
+
+        function recordHistoryPoint() {
+            const th = getTheoreticalValues(simTime);
+            if (scenario === 'compare3') {
+                history.push({
+                    t: simTime,
+                    cA: containers[0]?.collisions || 0,
+                    cB: containers[1]?.collisions || 0,
+                    cC: containers[2]?.collisions || 0
+                });
+            } else {
+                history.push({
+                    t: simTime,
+                    c1: th.c1,
+                    rate: th.rate
+                });
+            }
+        }
+
+        // 物理ステップ更新
+        function stepPhysics(dt) {
+            simTime = Math.min(simTime + dt, MAX_TIME);
+            if (simTime >= MAX_TIME) {
+                isRunning = false;
+                updatePlayButton();
+            }
+
+            const rect = simCanvas.parentElement.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+
+            if (scenario === 'bimolecular') {
+                moveAndCollide(particles, 0, 0, w, h, dt, true);
+                // 理論濃度に合わせて視覚上の粒子状態も同期（教育上の整合性を保証）
+                const th = getTheoreticalValues(simTime);
+                const targetH2 = Math.round(th.c1 * 16);
+                let currentH2 = particles.filter(p => p.type === 'H2').length;
+                while (currentH2 > targetH2) {
+                    const h2Idx = particles.findIndex(p => p.type === 'H2');
+                    const i2Idx = particles.findIndex(p => p.type === 'I2');
+                    if (h2Idx !== -1 && i2Idx !== -1) {
+                        flashes.push({ x: particles[h2Idx].x, y: particles[h2Idx].y, life: 1.0 });
+                        particles[h2Idx].type = 'HI';
+                        particles[i2Idx].type = 'HI';
+                        currentH2--;
+                    } else break;
+                }
+            } else if (scenario === 'firstorder') {
+                moveAndCollide(particles, 0, 0, w, h, dt, false);
+                const th = getTheoreticalValues(simTime);
+                const targetH2O2 = Math.round(th.c1 * 24);
+                let currentH2O2 = particles.filter(p => p.type === 'H2O2').length;
+                while (currentH2O2 > targetH2O2) {
+                    const idx = particles.findIndex(p => p.type === 'H2O2');
+                    if (idx !== -1) {
+                        const p = particles[idx];
+                        flashes.push({ x: p.x, y: p.y, life: 1.0 });
+                        p.type = 'H2O';
+                        p.radius = 5.5;
+                        // 2分子のH2O2分解で1分子のO2発生を表現
+                        if (currentH2O2 % 2 === 0) {
+                            const o2 = makeParticle('O2', 0, 0, w, h);
+                            o2.x = p.x; o2.y = p.y;
+                            particles.push(o2);
+                        }
+                        currentH2O2--;
+                    } else break;
+                }
+            } else if (scenario === 'compare3') {
+                containers.forEach((box, idx) => {
+                    const hits = moveAndCollide(box.particles, box.x0, box.y0, box.w, box.h, dt, true, true);
+                    box.collisions += hits;
+                });
+            }
+
+            // フラッシュ減衰
+            for (let i = flashes.length - 1; i >= 0; i--) {
+                flashes[i].life -= dt * 2.8;
+                if (flashes[i].life <= 0) flashes.splice(i, 1);
+            }
+
+            recordHistoryPoint();
+            updateStatsDisplay();
+        }
+
+        function moveAndCollide(list, x0, y0, w, h, dt, reactH2I2, steadyCount = false) {
+            let newHits = 0;
+            for (let p of list) {
+                if (p.cooldown > 0) p.cooldown -= dt;
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+
+                if (p.x - p.radius < x0) { p.x = x0 + p.radius; p.vx = Math.abs(p.vx); }
+                if (p.x + p.radius > x0 + w) { p.x = x0 + w - p.radius; p.vx = -Math.abs(p.vx); }
+                if (p.y - p.radius < y0) { p.y = y0 + p.radius; p.vy = Math.abs(p.vy); }
+                if (p.y + p.radius > y0 + h) { p.y = y0 + h - p.radius; p.vy = -Math.abs(p.vy); }
+            }
+
+            for (let i = 0; i < list.length; i++) {
+                for (let j = i + 1; j < list.length; j++) {
+                    const p1 = list[i], p2 = list[j];
+                    const dx = p2.x - p1.x, dy = p2.y - p1.y;
+                    const distSq = dx * dx + dy * dy;
+                    const minD = p1.radius + p2.radius;
+
+                    if (distSq < minD * minD && distSq > 0.001) {
+                        const dist = Math.sqrt(distSq);
+                        const nx = dx / dist, ny = dy / dist;
+                        const overlap = (minD - dist) * 0.5;
+                        p1.x -= nx * overlap; p1.y -= ny * overlap;
+                        p2.x += nx * overlap; p2.y += ny * overlap;
+
+                        const dvx = p2.vx - p1.vx, dvy = p2.vy - p1.vy;
+                        const vn = dvx * nx + dvy * ny;
+                        if (vn < 0) {
+                            p1.vx += vn * nx; p1.vy += vn * ny;
+                            p2.vx -= vn * nx; p2.vy -= vn * ny;
+
+                            if (reactH2I2 && steadyCount) {
+                                const isPair = (p1.type === 'H2' && p2.type === 'I2') || (p1.type === 'I2' && p2.type === 'H2');
+                                if (isPair && p1.cooldown <= 0 && p2.cooldown <= 0) {
+                                    p1.cooldown = 0.4; p2.cooldown = 0.4;
+                                    newHits++;
+                                    flashes.push({ x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2, life: 1.0 });
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            return newHits;
+        }
+
+        // ステータス数値更新
+        function updateStatsDisplay() {
+            document.getElementById('stat-time').textContent = simTime.toFixed(2);
+            const th = getTheoreticalValues(simTime);
+
+            if (scenario === 'bimolecular') {
+                document.getElementById('stat-label-2').textContent = '反応物濃度 [H₂] / [I₂]';
+                document.getElementById('stat-val-2').textContent = `${th.c1.toFixed(2)} / ${th.c2.toFixed(2)} mol/L`;
+                document.getElementById('stat-label-3').textContent = '瞬間の反応速度 v';
+                document.getElementById('stat-val-3').textContent = `${th.rate.toFixed(3)} mol/(L·s)`;
+            } else if (scenario === 'firstorder') {
+                document.getElementById('stat-label-2').textContent = '現在の濃度 [H₂O₂]';
+                document.getElementById('stat-val-2').textContent = `${th.c1.toFixed(2)} mol/L`;
+                document.getElementById('stat-label-3').textContent = '分解速度 v = k[H₂O₂]';
+                document.getElementById('stat-val-3').textContent = `${th.rate.toFixed(3)} mol/(L·s)`;
+            } else {
+                const cA = containers[0]?.collisions || 0;
+                const cB = containers[1]?.collisions || 0;
+                const cC = containers[2]?.collisions || 0;
+                document.getElementById('stat-label-2').textContent = '有効衝突回数 (a):(b):(c)';
+                document.getElementById('stat-val-2').textContent = `${cA} : ${cB} : ${cC} 回`;
+                document.getElementById('stat-label-3').textContent = '理論衝突回数比';
+                document.getElementById('stat-val-3').textContent = `1 : 2 : 4`;
+            }
+        }
+
+        // 全体描画
+        function drawAll() {
+            drawSimCanvas();
+            drawGraph();
+        }
+
+        function drawSimCanvas() {
+            const rect = simCanvas.parentElement.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+            const showTrail = document.getElementById('chk-trail').checked;
+            const showVec = document.getElementById('chk-vector').checked;
+
+            simCtx.clearRect(0, 0, w, h);
+
+            if (scenario === 'compare3') {
+                containers.forEach((box, idx) => {
+                    // 容器ヘッダーと仕切り線
+                    simCtx.fillStyle = '#1e293b';
+                    simCtx.fillRect(box.x0 + 2, 2, box.w - 4, 24);
+                    simCtx.fillStyle = '#f8fafc';
+                    simCtx.font = 'bold 11px "Noto Sans JP", sans-serif';
+                    simCtx.textAlign = 'center';
+                    simCtx.fillText(`${box.label}｜衝突: ${box.collisions}回`, box.x0 + box.w / 2, 18);
+
+                    simCtx.strokeStyle = '#334155';
+                    simCtx.lineWidth = 2;
+                    simCtx.strokeRect(box.x0 + 1, box.y0, box.w - 2, box.h - 1);
+
+                    box.particles.forEach(p => drawSingleParticle(p, showVec));
+                });
+            } else {
+                particles.forEach(p => drawSingleParticle(p, showVec));
+            }
+
+            if (showTrail) {
+                for (let f of flashes) {
+                    const grad = simCtx.createRadialGradient(f.x, f.y, 1, f.x, f.y, 26);
+                    grad.addColorStop(0, `rgba(253, 224, 71, ${f.life})`);
+                    grad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+                    simCtx.fillStyle = grad;
+                    simCtx.beginPath();
+                    simCtx.arc(f.x, f.y, 26, 0, Math.PI * 2);
+                    simCtx.fill();
+                }
+            }
+        }
+
+        function drawSingleParticle(p, showVec) {
+            simCtx.save();
+            simCtx.translate(p.x, p.y);
+
+            // 速度ベクトル矢印（オプション）
+            if (showVec) {
+                simCtx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+                simCtx.lineWidth = 1.5;
+                simCtx.beginPath();
+                simCtx.moveTo(0, 0);
+                simCtx.lineTo(p.vx * 0.22, p.vy * 0.22);
+                simCtx.stroke();
+            }
+
+            const colors = {
+                'H2': '#3b82f6',
+                'I2': '#9333ea',
+                'HI': '#10b981',
+                'H2O2': '#38bdf8',
+                'O2': '#f43f5e',
+                'H2O': '#64748b'
+            };
+            simCtx.fillStyle = colors[p.type] || '#ffffff';
+            simCtx.beginPath();
+            simCtx.arc(0, 0, p.radius, 0, Math.PI * 2);
+            simCtx.fill();
+
+            simCtx.strokeStyle = 'rgba(255,255,255,0.4)';
+            simCtx.lineWidth = 1;
+            simCtx.stroke();
+            simCtx.restore();
+        }
+
+        // 理論曲線＋リアルタイムプロットグラフ描画
+        function drawGraph() {
+            const rect = graphCanvas.parentElement.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+            graphCtx.clearRect(0, 0, w, h);
+
+            const padL = 46, padR = 18, padT = 22, padB = 30;
+            const pw = w - padL - padR;
+            const ph = h - padT - padB;
+
+            // グリッドと軸
+            graphCtx.strokeStyle = '#e2e8f0';
+            graphCtx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+                const gy = padT + (ph * i) / 4;
+                graphCtx.beginPath();
+                graphCtx.moveTo(padL, gy);
+                graphCtx.lineTo(padL + pw, gy);
+                graphCtx.stroke();
+            }
+
+            graphCtx.strokeStyle = '#64748b';
+            graphCtx.lineWidth = 1.5;
+            graphCtx.beginPath();
+            graphCtx.moveTo(padL, padT);
+            graphCtx.lineTo(padL, padT + ph);
+            graphCtx.lineTo(padL + pw, padT + ph);
+            graphCtx.stroke();
+
+            graphCtx.fillStyle = '#475569';
+            graphCtx.font = '11px Inter, sans-serif';
+            graphCtx.textAlign = 'right';
+            graphCtx.fillText('時間 t [s]', padL + pw, h - 6);
+
+            if (scenario === 'compare3') {
+                // 3条件比較グラフ（累積衝突回数の傾き比較）
+                const maxY = 140;
+                graphCtx.textAlign = 'left';
+                graphCtx.fillText('累積衝突回数', 4, 14);
+
+                const series = [
+                    { key: 'cA', color: '#64748b', label: '(a) 1倍' },
+                    { key: 'cB', color: '#2563eb', label: '(b) 2倍' },
+                    { key: 'cC', color: '#dc2626', label: '(c) 4倍' }
+                ];
+
+                series.forEach(s => {
+                    if (history.length > 0) {
+                        graphCtx.strokeStyle = s.color;
+                        graphCtx.lineWidth = 2.2;
+                        graphCtx.beginPath();
+                        history.forEach((pt, idx) => {
+                            const x = padL + (pt.t / MAX_TIME) * pw;
+                            const y = padT + ph - (Math.min(pt[s.key], maxY) / maxY) * ph;
+                            if (idx === 0) graphCtx.moveTo(x, y);
+                            else graphCtx.lineTo(x, y);
+                        });
+                        graphCtx.stroke();
+
+                        const last = history[history.length - 1];
+                        const lx = padL + (last.t / MAX_TIME) * pw;
+                        const ly = padT + ph - (Math.min(last[s.key], maxY) / maxY) * ph;
+                        graphCtx.fillStyle = s.color;
+                        graphCtx.beginPath();
+                        graphCtx.arc(lx, ly, 4.5, 0, Math.PI * 2);
+                        graphCtx.fill();
+                    }
+                });
+                return;
+            }
+
+            // 単一反応モード（薄い破線の理論曲線 ＋ 現在時刻の●プロット）
+            const maxVal = graphMode === 'conc'
+                ? (scenario === 'bimolecular' ? 2.5 : 3.0)
+                : (scenario === 'bimolecular' ? 0.5 : 0.75);
+
+            graphCtx.textAlign = 'left';
+            graphCtx.fillText(graphMode === 'conc' ? 'モル濃度 [mol/L]' : '反応速度 v [mol/(L·s)]', 4, 14);
+            graphCtx.textAlign = 'right';
+            graphCtx.fillText(maxVal.toFixed(1), padL - 6, padT + 4);
+            graphCtx.fillText('0', padL - 6, padT + ph + 4);
+
+            // 1. 薄い理論予測曲線（破線）
+            graphCtx.save();
+            graphCtx.strokeStyle = 'rgba(37, 99, 235, 0.35)';
+            graphCtx.setLineDash([4, 4]);
+            graphCtx.lineWidth = 2;
+            graphCtx.beginPath();
+            for (let step = 0; step <= 100; step++) {
+                const t = (MAX_TIME * step) / 100;
+                const th = getTheoreticalValues(t);
+                const val = graphMode === 'conc' ? th.c1 : th.rate;
+                const x = padL + (t / MAX_TIME) * pw;
+                const y = padT + ph - (Math.min(val, maxVal) / maxVal) * ph;
+                if (step === 0) graphCtx.moveTo(x, y);
+                else graphCtx.lineTo(x, y);
+            }
+            graphCtx.stroke();
+            graphCtx.restore();
+
+            // 2. 経過済みの実線軌跡
+            if (history.length > 0) {
+                graphCtx.strokeStyle = '#2563eb';
+                graphCtx.lineWidth = 2.5;
+                graphCtx.beginPath();
+                history.forEach((pt, idx) => {
+                    const val = graphMode === 'conc' ? pt.c1 : pt.rate;
+                    const x = padL + (pt.t / MAX_TIME) * pw;
+                    const y = padT + ph - (Math.min(val, maxVal) / maxVal) * ph;
+                    if (idx === 0) graphCtx.moveTo(x, y);
+                    else graphCtx.lineTo(x, y);
+                });
+                graphCtx.stroke();
+
+                // 3. 現在時刻の●プロット点
+                const cur = history[history.length - 1];
+                const curVal = graphMode === 'conc' ? cur.c1 : cur.rate;
+                const cx = padL + (cur.t / MAX_TIME) * pw;
+                const cy = padT + ph - (Math.min(curVal, maxVal) / maxVal) * ph;
+
+                graphCtx.fillStyle = '#dc2626';
+                graphCtx.beginPath();
+                graphCtx.arc(cx, cy, 5, 0, Math.PI * 2);
+                graphCtx.fill();
+                graphCtx.strokeStyle = '#ffffff';
+                graphCtx.lineWidth = 1.5;
+                graphCtx.stroke();
+            }
+        }
+
+        // メインループ
+        function animate(now) {
+            const rawDt = Math.min((now - lastFrame) / 1000, 0.05);
+            lastFrame = now;
+
+            if (isRunning) {
+                stepPhysics(rawDt * timeScale);
+                drawAll();
+            }
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function() {
+            resizeCanvases();
+            resetSim();
+            lastFrame = performance.now();
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>
