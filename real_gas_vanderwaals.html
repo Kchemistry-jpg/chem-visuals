@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>理想気体と実在気体（ファンデルワールスの状態方程式）｜高校化学アニメーション教材</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+        /* 数式・化学式のインライン表示崩れ防止 */
+        .chem-inline {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            white-space: nowrap;
+            font-weight: 600;
+            color: #0f172a;
+        }
+        /* 分数表示用スタイル */
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 3px;
+            font-size: 0.9em;
+            line-height: 1.15;
+        }
+        .frac-top {
+            border-bottom: 1.5px solid #1e293b;
+            padding: 0 4px 2px;
+        }
+        .frac-bottom {
+            padding: 2px 4px 0;
+        }
+        /* スライダー共通デザイン */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 7px;
+            border-radius: 9999px;
+            background: #cbd5e1;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        .tab-active {
+            background-color: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+        }
+        .tab-inactive {
+            background-color: #ffffff;
+            color: #475569;
+            border-color: #cbd5e1;
+        }
+        .tab-inactive:hover {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .step-pill-active {
+            background-color: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+        .step-pill-inactive {
+            background-color: #f8fafc;
+            color: #475569;
+            border-color: #cbd5e1;
+        }
+        .step-pill-inactive:hover {
+            background-color: #eff6ff;
+            border-color: #93c5fd;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- トップタイトル＆シリーズナビゲーション -->
+    <header class="bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="bg-blue-600 text-white text-xs font-bold px-2.5 py-1 rounded tracking-wide">ChemVisuals Lab</span>
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-900">理想気体と実在気体（ファンデルワールスの状態方程式）</h1>
+                </div>
+                <span class="text-xs text-slate-500 font-medium">第Ⅰ章 物質の状態｜第2節 気体の性質（3. 理想気体と実在気体）</span>
+            </div>
+
+            <!-- 学習モード切替タブ -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button id="tab-compare" onclick="switchMode('compare')" class="tab-active py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center whitespace-nowrap overflow-hidden text-ellipsis">
+                    ① 理想気体 vs 実在気体（Z = PV/nRT）
+                </button>
+                <button id="tab-derivation" onclick="switchMode('derivation')" class="tab-inactive py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center whitespace-nowrap overflow-hidden text-ellipsis">
+                    ② ファンデルワールス式の成立（4ステップ導出）
+                </button>
+                <button id="tab-simulator" onclick="switchMode('simulator')" class="tab-inactive py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center whitespace-nowrap overflow-hidden text-ellipsis">
+                    ③ 補正定数 a, b と P − V 曲線シミュレーター
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインワークスペース -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-5 space-y-5">
+
+        <!-- 1. 操作・パラメータ設定パネル -->
+        <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5">
+            <h2 class="text-sm font-bold text-slate-700 border-b border-slate-100 pb-2 mb-4 flex flex-wrap items-center justify-between gap-2">
+                <span id="panel-title">⚙️ 気体の種類・温度・圧力の条件設定</span>
+                <span id="formula-badge" class="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded border border-blue-200">
+                    圧縮率因子：Z = PV / nRT（理想気体は常に Z = 1）
+                </span>
+            </h2>
+
+            <!-- モード①：理想 vs 実在 比較コントロール -->
+            <div id="controls-compare" class="space-y-4">
+                <!-- 気体の種類プリセット -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-bold text-slate-700 mr-1">比較する実在気体:</span>
+                    <button onclick="selectGas('H2')" id="gas-btn-H2" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-blue-50 text-xs font-bold transition">
+                        水素 H<sub>2</sub>（分子量 2 / 分子間力 弱）
+                    </button>
+                    <button onclick="selectGas('N2')" id="gas-btn-N2" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-blue-50 text-xs font-bold transition">
+                        窒素 N<sub>2</sub>（分子量 28 / 無極性）
+                    </button>
+                    <button onclick="selectGas('CO2')" id="gas-btn-CO2" class="px-3 py-1.5 rounded-lg border border-blue-600 bg-blue-600 text-white text-xs font-bold shadow-sm transition">
+                        二酸化炭素 CO<sub>2</sub>（分子量 44 / 分子間力 大）
+                    </button>
+                    <button onclick="selectGas('NH3')" id="gas-btn-NH3" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-blue-50 text-xs font-bold transition">
+                        アンモニア NH<sub>3</sub>（水素結合 / 影響 極大）
+                    </button>
+                </div>
+
+                <!-- 圧力と温度スライダー -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="text-xs sm:text-sm font-bold text-slate-800">外部圧力 <i>P</i></span>
+                            <span class="text-sm font-bold text-blue-600"><span id="disp-p">10</span> MPa（約 <span id="disp-atm">100</span> 気圧）</span>
+                        </div>
+                        <input type="range" id="range-p" min="0.1" max="80" step="0.5" value="10" class="w-full mb-2" oninput="onCompareParamChange()">
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="setCompareP(0.1)" class="px-2 py-1 text-xs bg-white border border-slate-300 rounded hover:bg-blue-50 font-medium">0.1 MPa (常圧: 理想に近い)</button>
+                            <button onclick="setCompareP(12)" class="px-2 py-1 text-xs bg-white border border-slate-300 rounded hover:bg-blue-50 font-medium">12 MPa (引力が優勢: Z &lt; 1)</button>
+                            <button onclick="setCompareP(65)" class="px-2 py-1 text-xs bg-white border border-slate-300 rounded hover:bg-blue-50 font-medium">65 MPa (体積が優勢: Z &gt; 1)</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="text-xs sm:text-sm font-bold text-slate-800">絶対温度 <i>T</i></span>
+                            <span class="text-sm font-bold text-rose-600"><span id="disp-t">300</span> K（<span id="disp-tc">27</span> ℃）</span>
+                        </div>
+                        <input type="range" id="range-t" min="220" max="600" step="10" value="300" class="w-full mb-2" oninput="onCompareParamChange()">
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="setCompareT(240)" class="px-2 py-1 text-xs bg-white border border-slate-300 rounded hover:bg-rose-50 font-medium">240 K (低温: 引力の影響大)</button>
+                            <button onclick="setCompareT(300)" class="px-2 py-1 text-xs bg-white border border-slate-300 rounded hover:bg-rose-50 font-medium">300 K (室温)</button>
+                            <button onclick="setCompareT(550)" class="px-2 py-1 text-xs bg-white border border-slate-300 rounded hover:bg-rose-50 font-medium">550 K (高温: 理想に近づく)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- モード②：ファンデルワールス式の導出ステップバー -->
+            <div id="controls-derivation" class="hidden space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                    <button onclick="selectDerivStep(1)" id="dstep-btn-1" class="step-pill-active px-3 py-2.5 rounded-lg border text-xs font-bold text-left transition">
+                        <div class="text-[10px] opacity-80">STEP 1｜出発点</div>
+                        <div>理想気体の状態方程式</div>
+                    </button>
+                    <button onclick="selectDerivStep(2)" id="dstep-btn-2" class="step-pill-inactive px-3 py-2.5 rounded-lg border text-xs font-bold text-left transition">
+                        <div class="text-[10px] opacity-80">STEP 2｜体積の補正</div>
+                        <div>分子自身の体積（V − nb）</div>
+                    </button>
+                    <button onclick="selectDerivStep(3)" id="dstep-btn-3" class="step-pill-inactive px-3 py-2.5 rounded-lg border text-xs font-bold text-left transition">
+                        <div class="text-[10px] opacity-80">STEP 3｜圧力の補正</div>
+                        <div>分子間力（P + an²/V²）</div>
+                    </button>
+                    <button onclick="selectDerivStep(4)" id="dstep-btn-4" class="step-pill-inactive px-3 py-2.5 rounded-lg border text-xs font-bold text-left transition">
+                        <div class="text-[10px] opacity-80">STEP 4｜方程式の完成</div>
+                        <div>ファンデルワールスの状態方程式</div>
+                    </button>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <button onclick="prevDerivStep()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold text-xs transition">
+                            ◀ 前のステップ
+                        </button>
+                        <button onclick="nextDerivStep()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition">
+                            次のステップへ進む ▶
+                        </button>
+                    </div>
+                    <span class="text-xs text-slate-500">※ 左の分子モデルで「体積排除」と「壁衝突前の減速（分子間力）」を確認できます</span>
+                </div>
+            </div>
+
+            <!-- モード③：定数 a, b シミュレーター -->
+            <div id="controls-simulator" class="hidden space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-rose-50/60 p-3.5 rounded-lg border border-rose-200">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="text-xs sm:text-sm font-bold text-rose-950">分子間力定数 <i>a</i></span>
+                            <span class="text-sm font-bold text-rose-600"><span id="disp-a">0.36</span> Pa·m<sup>6</sup>/mol<sup>2</sup></span>
+                        </div>
+                        <input type="range" id="range-a" min="0" max="0.80" step="0.02" value="0.36" class="w-full mb-1.5" oninput="updateSimulator()">
+                        <div class="text-[11px] text-slate-600">大きいほど分子間引力（<span class="chem-inline"><i>an</i><sup>2</sup>/<i>V</i><sup>2</sup></span>）が強く働き、圧力が下がる</div>
+                    </div>
+
+                    <div class="bg-blue-50/60 p-3.5 rounded-lg border border-blue-200">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="text-xs sm:text-sm font-bold text-blue-950">排除体積定数 <i>b</i></span>
+                            <span class="text-sm font-bold text-blue-600"><span id="disp-b">4.3</span> ×10<sup>−5</sup> m<sup>3</sup>/mol</span>
+                        </div>
+                        <input type="range" id="range-b" min="0" max="10.0" step="0.2" value="4.3" class="w-full mb-1.5" oninput="updateSimulator()">
+                        <div class="text-[11px] text-slate-600">大きいほど分子自身の体積（<span class="chem-inline"><i>nb</i></span>）が大きく、高圧で圧縮しにくい</div>
+                    </div>
+
+                    <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="text-xs sm:text-sm font-bold text-slate-800">温度 <i>T</i>（等温線）</span>
+                            <span class="text-sm font-bold text-emerald-600"><span id="disp-sim-t">300</span> K</span>
+                        </div>
+                        <input type="range" id="range-sim-t" min="250" max="500" step="10" value="300" class="w-full mb-1.5" oninput="updateSimulator()">
+                        <div class="flex flex-wrap gap-1">
+                            <button onclick="setSimPreset(0, 0, 300)" class="px-2 py-0.5 text-[11px] bg-white border border-slate-300 rounded hover:bg-slate-100 font-medium">理想気体 (a=0, b=0)</button>
+                            <button onclick="setSimPreset(0.36, 4.3, 300)" class="px-2 py-0.5 text-[11px] bg-white border border-slate-300 rounded hover:bg-slate-100 font-medium">CO₂ 基準値</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. メインビジュアル（分子アニメーション ＆ リアルタイムグラフ・数式導出ボード） -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- 左側：分子運動アニメーションキャンバス (7/12) -->
+            <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                <div class="px-4 py-2.5 bg-slate-800 text-white flex justify-between items-center text-xs">
+                    <span class="font-bold" id="canvas-title">🔬 理想気体と実在気体の分子運動比較</span>
+                    <span id="canvas-badge" class="text-amber-300 font-semibold">左側：理想気体（Z = 1.00）｜右側：実在気体</span>
+                </div>
+
+                <!-- リアルタイム数値バー -->
+                <div id="stats-bar" class="grid grid-cols-3 bg-slate-50 border-b border-slate-200 divide-x divide-slate-200 text-center py-2">
+                    <div>
+                        <div class="text-[11px] text-slate-500">理想気体の Z = PV/nRT</div>
+                        <div class="text-sm sm:text-base font-mono font-bold text-slate-700">1.000</div>
+                    </div>
+                    <div>
+                        <div class="text-[11px] text-slate-500"><span id="stat-gas-name">CO₂</span> の Z = PV/nRT</div>
+                        <div class="text-sm sm:text-base font-mono font-bold text-blue-600" id="stat-z-val">0.942</div>
+                    </div>
+                    <div>
+                        <div class="text-[11px] text-slate-500">支配的な要因</div>
+                        <div class="text-xs sm:text-sm font-bold text-rose-600 mt-0.5" id="stat-factor">分子間力（引力）が優勢</div>
+                    </div>
+                </div>
+
+                <!-- 描画キャンバス -->
+                <div class="relative w-full h-[350px] sm:h-[390px] bg-slate-950">
+                    <canvas id="gasCanvas" class="w-full h-full block"></canvas>
+                </div>
+
+                <!-- 凡例フッター -->
+                <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                    <div class="flex flex-wrap items-center gap-4">
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span> 理想気体（体積 0・引力 0 の質点）</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-amber-400 border border-amber-200 inline-block"></span> 実在気体（有限の大きさ＋分子間引力）</span>
+                    </div>
+                    <span class="text-[11px] text-slate-400">※ 赤い破線＝分子間引力／壁の白発光＝衝突圧力</span>
+                </div>
+            </div>
+
+            <!-- 右側：グラフ ＆ 段階的導出ボード (5/12) -->
+            <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col justify-between space-y-4">
+                
+                <!-- モード①・③用：リアルタイムグラフパネル -->
+                <div id="right-graph-panel" class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-slate-800" id="graph-title">📈 圧縮率因子 Z = PV/nRT と圧力 P の関係</h3>
+                        <span class="text-[11px] font-bold text-slate-500" id="graph-sub">破線：理想気体 (Z = 1)</span>
+                    </div>
+                    <div class="w-full h-[270px] sm:h-[295px] relative bg-slate-50 rounded-lg border border-slate-200">
+                        <canvas id="graphCanvas" class="w-full h-full block"></canvas>
+                    </div>
+                    <p class="text-[11px] text-slate-600 leading-relaxed" id="graph-caption">
+                        ※ <strong>Z &lt; 1</strong> の領域では分子間引力により体積（または圧力）が理想気体より小さくなり、<strong>Z &gt; 1</strong> の高圧領域では分子自身の体積（排除体積）の影響が勝って理想気体より大きくなります。
+                    </p>
+                </div>
+
+                <!-- モード②用：ファンデルワールス式の成立フローカード -->
+                <div id="right-deriv-panel" class="hidden space-y-3">
+                    <div class="bg-blue-50/80 border border-blue-200 rounded-lg p-3.5">
+                        <div class="text-xs font-bold text-blue-700 mb-1" id="deriv-step-tag">STEP 1｜理想気体の仮定</div>
+                        <h3 class="text-base font-bold text-slate-900 mb-1.5" id="deriv-step-title">分子自身の体積も分子間力もゼロとみなす</h3>
+                        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed" id="deriv-step-desc">
+                            理想気体では、気体分子を「大きさゼロの点」かつ「お互いにまったく引き合わない」と仮定するため、どんな圧力・温度でも <strong>PV = nRT</strong> が厳密に成り立ちます。
+                        </p>
+                    </div>
+
+                    <!-- 数式変形ステップボックス -->
+                    <div class="bg-slate-900 text-white rounded-xl p-4 space-y-3 border border-slate-700">
+                        <div class="text-[11px] text-slate-400 font-bold tracking-wider">EQUATION EVOLUTION（状態方程式の補正プロセス）</div>
+                        
+                        <div id="eq-box-1" class="p-2.5 rounded-lg bg-blue-950/80 border border-blue-500 text-center font-mono text-base sm:text-lg font-bold text-sky-300">
+                            P · V = n R T
+                        </div>
+
+                        <div id="eq-box-2" class="p-2.5 rounded-lg bg-slate-800/60 border border-slate-700 text-center font-mono text-sm sm:text-base text-slate-400 transition">
+                            <div>① 自由空間の体積へ補正：</div>
+                            <div class="font-bold mt-0.5">V<sub>自由</sub> = V − nb</div>
+                        </div>
+
+                        <div id="eq-box-3" class="p-2.5 rounded-lg bg-slate-800/60 border border-slate-700 text-center font-mono text-sm sm:text-base text-slate-400 transition">
+                            <div>② 分子間力がなかったとしたときの圧力へ補正：</div>
+                            <div class="font-bold mt-0.5">P<sub>理想</sub> = P + <span class="frac"><span class="frac-top text-white border-white">a n<sup>2</sup></span><span class="frac-bottom text-white">V<sup>2</sup></span></span></div>
+                        </div>
+
+                        <div id="eq-box-4" class="p-3 rounded-lg bg-slate-800/60 border border-slate-700 text-center font-mono text-sm sm:text-base text-slate-400 transition">
+                            <div class="text-[11px] font-sans mb-1">③ ファンデルワールスの状態方程式：</div>
+                            <div class="font-extrabold">
+                                <span class="text-rose-300">( P + <span class="frac"><span class="frac-top border-current">an<sup>2</sup></span><span class="frac-bottom">V<sup>2</sup></span></span> )</span>
+                                <span class="text-sky-300">( V − nb )</span> = nRT
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 3. 教科書準拠の解説・重要ポイント整理 -->
+        <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 border-b border-slate-200 pb-2.5 mb-4">
+                📖 理想気体と実在気体の違い・ファンデルワールスの状態方程式の要点
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-700 leading-relaxed">
+                <!-- 左側：2つの補正の意味 -->
+                <div class="space-y-3">
+                    <div class="bg-sky-50/70 border border-sky-200 rounded-lg p-3.5">
+                        <div class="font-bold text-sky-950 mb-1">1. なぜ「V − nb」と引くのか？（分子自身の体積の補正）</div>
+                        <p class="text-xs sm:text-sm">
+                            実在気体の分子には有限の大きさがあるため、容器の容積 <span class="chem-inline"><i>V</i></span> すべてを自由に飛び回れるわけではありません。物質量 <span class="chem-inline"><i>n</i></span> [mol] の分子が占有して他の分子が侵入できない体積（排除体積）を <span class="chem-inline"><i>nb</i></span> とすると、実際に分子が自由に運動できる空間の体積は <span class="chem-inline"><i>V</i> &minus; <i>nb</i></span> になります。
+                        </p>
+                    </div>
+
+                    <div class="bg-rose-50/70 border border-rose-200 rounded-lg p-3.5">
+                        <div class="font-bold text-rose-950 mb-1">2. なぜ「P + an²/V²」と足すのか？（分子間力の補正）</div>
+                        <p class="text-xs sm:text-sm">
+                            容器の壁に衝突する直前の分子は、内側にいる他の分子から<strong>分子間力（引力）</strong>で後ろ向きに引っ張られます。そのため実測圧力 <span class="chem-inline"><i>P</i></span> は、分子間力がない理想的な圧力より小さくなります。この減少分は「壁に衝突する分子の密度（<span class="chem-inline"><i>n</i>/<i>V</i></span>）」と「それを後ろから引く分子の密度（<span class="chem-inline"><i>n</i>/<i>V</i></span>）」の積、すなわち <span class="chem-inline">(<i>n</i>/<i>V</i>)<sup>2</sup> = <i>n</i><sup>2</sup>/<i>V</i><sup>2</sup></span> に比例するため、<span class="chem-inline"><i>P</i> + <i>an</i><sup>2</sup>/<i>V</i><sup>2</sup></span> と補正します。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 右側：入試・定期考査の頻出ポイント -->
+                <div class="bg-amber-50/60 border border-amber-200 rounded-lg p-3.5 sm:p-4 space-y-2.5">
+                    <div class="font-bold text-amber-950 border-b border-amber-200/80 pb-1.5">
+                        💡 定期考査・大学入試の頻出チェックポイント
+                    </div>
+                    <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+                        <li class="flex items-start gap-2">
+                            <span class="text-amber-600 font-bold shrink-0">●</span>
+                            <div>
+                                <strong class="text-slate-900">実在気体が理想気体に近づく条件：</strong><strong>「高温」</strong>かつ<strong>「低圧」</strong>のときです。低圧では分子どうしの距離が離れて分子自身の体積や分子間力が無視でき、高温では熱運動のエネルギーが分子間力よりも圧倒的に大きくなるためです。
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-amber-600 font-bold shrink-0">●</span>
+                            <div>
+                                <strong class="text-slate-900">なぜ <span class="chem-inline">H<sub>2</sub></span> や <span class="chem-inline">He</span> は室温で常に <span class="chem-inline"><i>Z</i> &gt; 1</span> なのか？：</strong><span class="chem-inline">H<sub>2</sub></span> や <span class="chem-inline">He</span> は分子量が小さく無極性のため分子間力（定数 <span class="chem-inline"><i>a</i></span>）が極めて小さく、室温（約300 K）では最初から分子自身の体積（定数 <span class="chem-inline"><i>b</i></span>）の影響が上回るため、<span class="chem-inline"><i>PV</i>/<i>nRT</i> &gt; 1</span> となります。
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-amber-600 font-bold shrink-0">●</span>
+                            <div>
+                                <strong class="text-slate-900">極性分子や分子量の大きい気体の特徴：</strong><span class="chem-inline">NH<sub>3</sub></span>（水素結合）や <span class="chem-inline">CO<sub>2</sub></span>（分子量が大きい）は分子間力 <span class="chem-inline"><i>a</i></span> が大きいため、中程度の圧力（10〜20 MPa付近）で <span class="chem-inline"><i>PV</i>/<i>nRT</i></span> が <span class="chem-inline">1</span> より大きく下回ります（グラフが大きく下に凸になる）。
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400 tracking-wide">
+        ChemVisuals — 高校化学シミュレーション
+    </footer>
+
+    <script>
+        /**
+         * 理想気体と実在気体・ファンデルワールスの状態方程式シミュレーター
+         * モード①：Z = PV/nRT のグラフと分子運動比較
+         * モード②：ファンデルワールス式の4ステップ導出アニメーション
+         * モード③：定数 a, b と P-V 等温曲線シミュレーター
+         */
+        const gasCanvas = document.getElementById('gasCanvas');
+        const gasCtx = gasCanvas.getContext('2d');
+        const graphCanvas = document.getElementById('graphCanvas');
+        const graphCtx = graphCanvas.getContext('2d');
+
+        // 気体定数 R = 8.314 J/(mol·K)
+        const R = 8.314;
+
+        // 実在気体プリセット（a: Pa·m^6/mol^2, b: 10^-5 m^3/mol）
+        const GAS_PRESETS = {
+            H2:  { name: 'H₂',  a: 0.0248, b: 2.66, color: '#38bdf8' },
+            N2:  { name: 'N₂',  a: 0.137,  b: 3.87, color: '#818cf8' },
+            CO2: { name: 'CO₂', a: 0.364,  b: 4.27, color: '#fbbf24' },
+            NH3: { name: 'NH₃', a: 0.422,  b: 3.71, color: '#f43f5e' }
+        };
+
+        // アプリ状態
+        let currentMode = 'compare'; // 'compare' | 'derivation' | 'simulator'
+        let selectedGasKey = 'CO2';
+        let pMPa = 10.0;
+        let tempK = 300;
+        let derivStep = 1;
+
+        // シミュレーター用パラメータ
+        let simA = 0.36;
+        let simB = 4.3; // ×10^-5
+        let simT = 300;
+
+        // 粒子配列
+        let idealParticles = [];
+        let realParticles = [];
+        let wallFlashLeft = 0;
+        let wallFlashRight = 0;
+        let lastTime = performance.now();
+
+        // 導出ステップデータ
+        const DERIV_STEPS = {
+            1: {
+                tag: 'STEP 1｜出発点（理想気体の仮定）',
+                title: '分子自身の体積も分子間力もゼロとみなす',
+                badge: 'STEP 1：大きさ 0・引力 0 の理想気体モデル（PV = nRT）',
+                desc: '理想気体では「分子自身の体積はゼロ」「分子どうしに働く引力（分子間力）もゼロ」と仮定します。このとき、分子は容器の容積 V 全体を自由空間として飛び回り、壁に減速せず衝突するため PV = nRT が成り立ちます。'
+            },
+            2: {
+                tag: 'STEP 2｜体積の補正（排除体積 nb）',
+                title: '分子自身の体積の分だけ「自由に動ける空間」が減る',
+                badge: 'STEP 2：体積の補正 → V を (V − nb) に置き換える',
+                desc: '実在気体の分子には有限の大きさがあります。1 mol あたりの排除体積（他の分子が入り込めない体積）を b とすると、n [mol] の分子が存在するときに分子が自由に運動できる体積は V ではなく (V − nb) になります。'
+            },
+            3: {
+                tag: 'STEP 3｜圧力の補正（分子間力 an²/V²）',
+                title: '分子間引力によって壁への衝突力が弱められる',
+                badge: 'STEP 3：圧力の補正 → P を (P + an²/V²) に置き換える',
+                desc: '壁に衝突する直前の分子は、内側の分子から分子間力（引力）で引き戻されるため、実測される圧力 P は理想的な圧力より小さくなります。引き戻される強さは「衝突する分子の濃度(n/V)」と「引く分子の濃度(n/V)」の積に比例するため、an²/V² を足して理想圧力に戻します。'
+            },
+            4: {
+                tag: 'STEP 4｜ファンデルワールスの状態方程式の完成',
+                title: '2つの補正を状態方程式に代入して完成！',
+                badge: 'STEP 4：ファンデルワールスの状態方程式 (P + an²/V²)(V − nb) = nRT',
+                desc: '理想気体の状態方程式 PV = nRT の P に (P + an²/V²) を、V に (V − nb) を代入することで、実在気体のふるまいを広い温度・圧力範囲でよく表す「ファンデルワールスの状態方程式」が成立します！'
+            }
+        };
+
+        // キャンバス解像度調整
+        function resizeCanvases() {
+            const dpr = window.devicePixelRatio || 1;
+            const r1 = gasCanvas.parentElement.getBoundingClientRect();
+            gasCanvas.width = r1.width * dpr;
+            gasCanvas.height = r1.height * dpr;
+            gasCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const r2 = graphCanvas.parentElement.getBoundingClientRect();
+            if (r2.width > 0 && r2.height > 0) {
+                graphCanvas.width = r2.width * dpr;
+                graphCanvas.height = r2.height * dpr;
+                graphCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+        }
+        window.addEventListener('resize', () => {
+            resizeCanvases();
+            drawGraph();
+        });
+
+        // モード切替
+        function switchMode(mode) {
+            currentMode = mode;
+
+            ['compare', 'derivation', 'simulator'].forEach(m => {
+                const el = document.getElementById('tab-' + m);
+                el.className = (m === mode)
+                    ? 'tab-active py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center whitespace-nowrap overflow-hidden text-ellipsis'
+                    : 'tab-inactive py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center whitespace-nowrap overflow-hidden text-ellipsis';
+            });
+
+            document.getElementById('controls-compare').classList.toggle('hidden', mode !== 'compare');
+            document.getElementById('controls-derivation').classList.toggle('hidden', mode !== 'derivation');
+            document.getElementById('controls-simulator').classList.toggle('hidden', mode !== 'simulator');
+
+            document.getElementById('stats-bar').classList.toggle('hidden', mode === 'derivation');
+            document.getElementById('right-graph-panel').classList.toggle('hidden', mode === 'derivation');
+            document.getElementById('right-deriv-panel').classList.toggle('hidden', mode !== 'derivation');
+
+            const panelTitle = document.getElementById('panel-title');
+            const badge = document.getElementById('formula-badge');
+            const cTitle = document.getElementById('canvas-title');
+            const cBadge = document.getElementById('canvas-badge');
+
+            if (mode === 'compare') {
+                panelTitle.textContent = '⚙️ 気体の種類・温度・圧力の条件設定';
+                badge.textContent = '圧縮率因子：Z = PV / nRT（理想気体は常に Z = 1）';
+                cTitle.textContent = '🔬 理想気体と実在気体の分子運動比較';
+                document.getElementById('graph-title').textContent = '📈 圧縮率因子 Z = PV/nRT と圧力 P の関係';
+                document.getElementById('graph-sub').textContent = '破線：理想気体 (Z = 1)';
+                onCompareParamChange();
+            } else if (mode === 'derivation') {
+                panelTitle.textContent = '📐 ファンデルワールスの状態方程式が成立する流れ（4ステップ）';
+                badge.textContent = '(P + an²/V²)(V − nb) = nRT';
+                cTitle.textContent = '🧪 補正項の物理的イメージ（体積排除 ＆ 分子間力）';
+                selectDerivStep(derivStep);
+            } else {
+                panelTitle.textContent = '🎛️ ファンデルワールス定数 a, b と温度 T の自由設定';
+                badge.textContent = '等温曲線 P − V の比較（実線：実在気体 / 破線：理想気体）';
+                cTitle.textContent = '🔬 分子サイズ（b）と分子間引力（a）の視覚モデル';
+                cBadge.textContent = '定数 a, b を動かして理想気体とのズレを観察';
+                document.getElementById('graph-title').textContent = '📈 圧力 P と体積 V の関係（等温曲線）';
+                document.getElementById('graph-sub').textContent = '破線：理想気体 P = nRT/V';
+                updateSimulator();
+            }
+
+            setTimeout(() => {
+                resizeCanvases();
+                drawGraph();
+            }, 10);
+        }
+
+        // モード①操作
+        function selectGas(key) {
+            selectedGasKey = key;
+            ['H2', 'N2', 'CO2', 'NH3'].forEach(k => {
+                const btn = document.getElementById('gas-btn-' + k);
+                btn.className = (k === key)
+                    ? 'px-3 py-1.5 rounded-lg border border-blue-600 bg-blue-600 text-white text-xs font-bold shadow-sm transition'
+                    : 'px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-blue-50 text-xs font-bold transition';
+            });
+            onCompareParamChange();
+        }
+
+        function setCompareP(val) {
+            document.getElementById('range-p').value = val;
+            onCompareParamChange();
+        }
+
+        function setCompareT(val) {
+            document.getElementById('range-t').value = val;
+            onCompareParamChange();
+        }
+
+        /**
+         * ファンデルワールス方程式（1 molあたり: (P + a/Vm^2)(Vm - b) = RT）から
+         * 指定圧力 P [Pa]・温度 T [K] におけるモル体積 Vm [m^3/mol] と Z = PVm/RT を数値計算
+         */
+        function calcZFactor(a, b_e5, p_MPa, T) {
+            const P = p_MPa * 1e6;
+            const b = b_e5 * 1e-5;
+            // 3次方程式: P*Vm^3 - (P*b + R*T)*Vm^2 + a*Vm - a*b = 0 をニュートン法で解く（気相解）
+            let Vm = (R * T) / P + b;
+            for (let iter = 0; iter < 40; iter++) {
+                const f = P * Math.pow(Vm, 3) - (P * b + R * T) * Math.pow(Vm, 2) + a * Vm - a * b;
+                const df = 3 * P * Math.pow(Vm, 2) - 2 * (P * b + R * T) * Vm + a;
+                if (Math.abs(df) < 1e-18) break;
+                const nextV = Vm - f / df;
+                if (nextV <= b * 1.02) {
+                    Vm = b * 1.05;
+                } else {
+                    Vm = nextV;
+                }
+            }
+            const Z = (P * Vm) / (R * T);
+            return Math.max(0.15, Math.min(2.2, Z));
+        }
+
+        function onCompareParamChange() {
+            pMPa = parseFloat(document.getElementById('range-p').value);
+            tempK = parseInt(document.getElementById('range-t').value, 10);
+
+            document.getElementById('disp-p').textContent = pMPa.toFixed(1);
+            document.getElementById('disp-atm').textContent = Math.round(pMPa * 9.87);
+            document.getElementById('disp-t').textContent = tempK;
+            document.getElementById('disp-tc').textContent = tempK - 273;
+
+            const preset = GAS_PRESETS[selectedGasKey];
+            const zVal = calcZFactor(preset.a, preset.b, pMPa, tempK);
+
+            if (currentMode === 'compare') {
+                document.getElementById('canvas-badge').innerHTML =
+                    `<span style="color:#38bdf8;">左側：理想気体（Z = 1.00）</span>` +
+                    `<span class="text-slate-400 mx-1.5">｜</span>` +
+                    `<span style="color:${preset.color};">右側：実在気体 ${preset.name}（Z = ${zVal.toFixed(2)}）</span>`;
+            }
+
+            document.getElementById('stat-gas-name').textContent = preset.name;
+            const zEl = document.getElementById('stat-z-val');
+            zEl.textContent = zVal.toFixed(3);
+
+            const factorEl = document.getElementById('stat-factor');
+            if (Math.abs(zVal - 1.0) < 0.015) {
+                zEl.className = 'text-sm sm:text-base font-mono font-bold text-emerald-600';
+                factorEl.textContent = 'ほぼ理想気体と同じ挙動';
+                factorEl.className = 'text-xs sm:text-sm font-bold text-emerald-600 mt-0.5';
+            } else if (zVal < 1.0) {
+                zEl.className = 'text-sm sm:text-base font-mono font-bold text-blue-600';
+                factorEl.textContent = '分子間力（引力）が優勢 (Z < 1)';
+                factorEl.className = 'text-xs sm:text-sm font-bold text-blue-600 mt-0.5';
+            } else {
+                zEl.className = 'text-sm sm:text-base font-mono font-bold text-rose-600';
+                factorEl.textContent = '分子自身の体積が優勢 (Z > 1)';
+                factorEl.className = 'text-xs sm:text-sm font-bold text-rose-600 mt-0.5';
+            }
+
+            rebuildParticles();
+            drawGraph();
+        }
+
+        // モード②操作（導出ステップ）
+        function selectDerivStep(step) {
+            derivStep = step;
+            for (let i = 1; i <= 4; i++) {
+                const btn = document.getElementById('dstep-btn-' + i);
+                btn.className = (i === step)
+                    ? 'step-pill-active px-3 py-2.5 rounded-lg border text-xs font-bold text-left transition'
+                    : 'step-pill-inactive px-3 py-2.5 rounded-lg border text-xs font-bold text-left transition';
+            }
+
+            const info = DERIV_STEPS[step];
+            document.getElementById('deriv-step-tag').textContent = info.tag;
+            document.getElementById('deriv-step-title').textContent = info.title;
+            document.getElementById('deriv-step-desc').textContent = info.desc;
+            document.getElementById('canvas-badge').textContent = info.badge;
+
+            // 数式ハイライト更新
+            const b1 = document.getElementById('eq-box-1');
+            const b2 = document.getElementById('eq-box-2');
+            const b3 = document.getElementById('eq-box-3');
+            const b4 = document.getElementById('eq-box-4');
+
+            b1.className = step === 1
+                ? 'p-2.5 rounded-lg bg-blue-950 border-2 border-sky-400 text-center font-mono text-base sm:text-lg font-bold text-sky-300 shadow'
+                : 'p-2 rounded-lg bg-slate-800/50 border border-slate-700 text-center font-mono text-sm text-slate-400';
+
+            b2.className = step === 2
+                ? 'p-2.5 rounded-lg bg-sky-950 border-2 border-sky-400 text-center font-mono text-sm sm:text-base text-sky-200 shadow'
+                : 'p-2 rounded-lg bg-slate-800/50 border border-slate-700 text-center font-mono text-xs sm:text-sm text-slate-400';
+
+            b3.className = step === 3
+                ? 'p-2.5 rounded-lg bg-rose-950 border-2 border-rose-400 text-center font-mono text-sm sm:text-base text-rose-200 shadow'
+                : 'p-2 rounded-lg bg-slate-800/50 border border-slate-700 text-center font-mono text-xs sm:text-sm text-slate-400';
+
+            b4.className = step === 4
+                ? 'p-3 rounded-lg bg-emerald-950 border-2 border-emerald-400 text-center font-mono text-sm sm:text-base text-white shadow-lg'
+                : 'p-2.5 rounded-lg bg-slate-800/50 border border-slate-700 text-center font-mono text-xs sm:text-sm text-slate-400';
+
+            rebuildParticles();
+        }
+
+        function nextDerivStep() {
+            selectDerivStep(derivStep < 4 ? derivStep + 1 : 1);
+        }
+
+        function prevDerivStep() {
+            selectDerivStep(derivStep > 1 ? derivStep - 1 : 4);
+        }
+
+        // モード③操作（シミュレーター）
+        function setSimPreset(a, b, t) {
+            document.getElementById('range-a').value = a;
+            document.getElementById('range-b').value = b;
+            document.getElementById('range-sim-t').value = t;
+            updateSimulator();
+        }
+
+        function updateSimulator() {
+            simA = parseFloat(document.getElementById('range-a').value);
+            simB = parseFloat(document.getElementById('range-b').value);
+            simT = parseInt(document.getElementById('range-sim-t').value, 10);
+
+            document.getElementById('disp-a').textContent = simA.toFixed(2);
+            document.getElementById('disp-b').textContent = simB.toFixed(1);
+            document.getElementById('disp-sim-t').textContent = simT;
+
+            // 基準体積 Vm = 0.25 L/mol (2.5e-4 m^3/mol) での Z 値表示
+            const Vm = 2.5e-4;
+            const b = simB * 1e-5;
+            const P_real = (R * simT) / (Vm - b) - simA / (Vm * Vm);
+            const P_ideal = (R * simT) / Vm;
+            const zSample = P_real / P_ideal;
+
+            document.getElementById('stat-gas-name').textContent = '設定気体';
+            document.getElementById('stat-z-val').textContent = zSample.toFixed(3);
+            const factorEl = document.getElementById('stat-factor');
+            if (Math.abs(zSample - 1.0) < 0.015) {
+                factorEl.textContent = '理想気体と一致';
+                factorEl.className = 'text-xs sm:text-sm font-bold text-emerald-600 mt-0.5';
+            } else if (zSample < 1.0) {
+                factorEl.textContent = '引力 a により圧力低下';
+                factorEl.className = 'text-xs sm:text-sm font-bold text-blue-600 mt-0.5';
+            } else {
+                factorEl.textContent = '体積 b により圧力上昇';
+                factorEl.className = 'text-xs sm:text-sm font-bold text-rose-600 mt-0.5';
+            }
+
+            rebuildParticles();
+            drawGraph();
+        }
+
+        // 粒子モデル生成
+        function rebuildParticles() {
+            idealParticles = [];
+            realParticles = [];
+
+            const count = currentMode === 'compare'
+                ? Math.min(28, Math.max(10, Math.round(10 + pMPa * 0.22)))
+                : 18;
+
+            const speedBase = currentMode === 'compare'
+                ? 60 + (tempK - 220) * 0.25
+                : (currentMode === 'simulator' ? 60 + (simT - 250) * 0.25 : 95);
+
+            const realRadius = currentMode === 'compare'
+                ? 4.5 + GAS_PRESETS[selectedGasKey].b * 1.1
+                : (currentMode === 'simulator' ? 3.5 + simB * 0.95 : (derivStep === 1 ? 3.2 : 9.0));
+
+            for (let i = 0; i < count; i++) {
+                const a1 = Math.random() * Math.PI * 2;
+                idealParticles.push({
+                    nx: 0.1 + Math.random() * 0.8,
+                    ny: 0.1 + Math.random() * 0.8,
+                    vx: Math.cos(a1) * speedBase,
+                    vy: Math.sin(a1) * speedBase,
+                    r: 3.2
+                });
+
+                const a2 = Math.random() * Math.PI * 2;
+                realParticles.push({
+                    nx: 0.12 + Math.random() * 0.76,
+                    ny: 0.12 + Math.random() * 0.76,
+                    vx: Math.cos(a2) * speedBase * (currentMode === 'derivation' && derivStep === 1 ? 1.0 : 0.92),
+                    vy: Math.sin(a2) * speedBase * (currentMode === 'derivation' && derivStep === 1 ? 1.0 : 0.92),
+                    r: realRadius
+                });
+            }
+        }
+
+        // アニメーション更新＆描画
+        function animate(now) {
+            const dt = Math.min((now - lastTime) / 1000, 0.05);
+            lastTime = now;
+            wallFlashLeft = Math.max(0, wallFlashLeft - dt * 4.5);
+            wallFlashRight = Math.max(0, wallFlashRight - dt * 4.5);
+
+            const rect = gasCanvas.parentElement.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+            gasCtx.clearRect(0, 0, w, h);
+
+            if (currentMode === 'compare') {
+                renderCompareCanvas(w, h, dt);
+            } else if (currentMode === 'derivation') {
+                renderDerivationCanvas(w, h, dt);
+            } else {
+                renderSimulatorCanvas(w, h, dt);
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // モード①描画：理想気体 vs 実在気体（左右比較）
+        function renderCompareCanvas(w, h, dt) {
+            const preset = GAS_PRESETS[selectedGasKey];
+            const zVal = calcZFactor(preset.a, preset.b, pMPa, tempK);
+
+            const pad = 16;
+            const boxW = (w - pad * 3) / 2;
+            const bottomY = h - 26;
+            const baseH = (h - 54) / 1.55; // 最大表示倍率1.55倍でも上部ラベルまで画面内に収まる基準高さ
+
+            // 左：理想気体コンテナ
+            const x1 = pad;
+            const y1 = bottomY - baseH;
+            drawContainerBox(x1, y1, boxW, baseH, '理想気体（体積 0・引力 0）', '#38bdf8', '相対体積 V₀ = 1.00');
+            stepBoxParticles(idealParticles, x1, y1, boxW, baseH, dt, false, 0);
+            drawBoxParticles(idealParticles, x1, y1, boxW, baseH, '#38bdf8', false);
+
+            // 右：実在気体コンテナ（Z に応じて体積高さを視覚変化）
+            const x2 = pad * 2 + boxW;
+            const clampedZ = Math.max(0.45, Math.min(1.55, zVal));
+            const realH = baseH * clampedZ;
+            const y2 = bottomY - realH;
+
+            // 理想体積ライン（破線）
+            gasCtx.save();
+            gasCtx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+            gasCtx.setLineDash([5, 4]);
+            gasCtx.strokeRect(x2, y1, boxW, baseH);
+            gasCtx.restore();
+
+            drawContainerBox(x2, y2, boxW, realH, `実在気体 ${preset.name}（Z = ${zVal.toFixed(2)}）`, preset.color, `体積比 V/V₀ = ${zVal.toFixed(2)}`);
+            stepBoxParticles(realParticles, x2, y2, boxW, realH, dt, true, preset.a);
+            drawBoxParticles(realParticles, x2, y2, boxW, realH, preset.color, preset.a > 0.1);
+        }
+
+        // モード②描画：導出4ステップの視覚モデル（左側：理想気体 vs 右側：実在気体補正モデル）
+        function renderDerivationCanvas(w, h, dt) {
+            const pad = 16;
+            const boxW = (w - pad * 3) / 2;
+            const boxH = h - 76;
+            const x1 = pad;
+            const x2 = pad * 2 + boxW;
+            const y0 = 44;
+
+            // 1. 左側：比較基準となる「理想気体」コンテナ（常に体積 V・引力 0）
+            drawContainerBox(
+                x1, y0, boxW, boxH,
+                '比較基準：理想気体（PV = nRT）',
+                '#38bdf8',
+                '自由空間 V ・ 壁衝突力 P(理想)'
+            );
+            const hitL = stepBoxParticles(idealParticles, x1, y0, boxW, boxH, dt, false, 0);
+            if (hitL > 0) wallFlashLeft = 1.0;
+            drawBoxParticles(idealParticles, x1, y0, boxW, boxH, '#38bdf8', false, false);
+
+            // 左側の壁衝突インパクト発光（強い圧力 P_理想 の表現）
+            if (wallFlashLeft > 0) {
+                gasCtx.save();
+                gasCtx.strokeStyle = `rgba(125, 211, 252, ${wallFlashLeft * 0.85})`;
+                gasCtx.lineWidth = 4;
+                gasCtx.strokeRect(x1 - 1, y0 - 1, boxW + 2, boxH + 2);
+                gasCtx.restore();
+            }
+
+            // 2. 右側：ステップごとの「実在気体」補正モデル
+            const hasSize = (derivStep === 2 || derivStep === 4);
+            const hasAttraction = (derivStep === 3 || derivStep === 4);
+
+            const rightTitle = derivStep === 1 ? 'STEP 1：補正前（理想と同じ）'
+                : (derivStep === 2 ? 'STEP 2：体積補正（V − nb）'
+                : (derivStep === 3 ? 'STEP 3：圧力補正（P + an²/V²）'
+                : 'STEP 4：両方補正（完成形）'));
+
+            const rightBottom = derivStep === 1 ? '大きさ 0・引力 0 で完全一致'
+                : (derivStep === 2 ? '自由空間が V → (V − nb) に減少'
+                : (derivStep === 3 ? '引力で引き戻され衝突圧力が低下'
+                : '自由空間 V−nb ＆ 衝突圧力低下'));
+
+            const rightColor = derivStep === 1 ? '#38bdf8'
+                : (derivStep === 2 ? '#fbbf24'
+                : (derivStep === 3 ? '#fb7185' : '#34d399'));
+
+            drawContainerBox(x2, y0, boxW, boxH, rightTitle, rightColor, rightBottom);
+
+            // 排除体積 nb ゾーン（STEP 2 & 4）
+            const nbH = hasSize ? boxH * 0.24 : 0;
+            const activeH = boxH - nbH;
+
+            if (hasSize) {
+                gasCtx.fillStyle = 'rgba(251, 191, 36, 0.22)';
+                gasCtx.fillRect(x2 + 2, y0 + activeH, boxW - 4, nbH - 2);
+                gasCtx.strokeStyle = '#fbbf24';
+                gasCtx.setLineDash([4, 3]);
+                gasCtx.beginPath();
+                gasCtx.moveTo(x2, y0 + activeH);
+                gasCtx.lineTo(x2 + boxW, y0 + activeH);
+                gasCtx.stroke();
+                gasCtx.setLineDash([]);
+
+                gasCtx.fillStyle = '#fde68a';
+                gasCtx.font = 'bold 10px "Noto Sans JP", sans-serif';
+                gasCtx.textAlign = 'center';
+                gasCtx.fillText('排除体積 nb（侵入不可）', x2 + boxW / 2, y0 + activeH + nbH / 2 + 4);
+
+                gasCtx.fillStyle = '#fef3c7';
+                gasCtx.fillText('自由空間 ＝ V − nb', x2 + boxW / 2, y0 + 16);
+            }
+
+            // 粒子は自由空間（activeH）の中だけを運動する！
+            const hitR = stepBoxParticles(realParticles, x2, y0, boxW, activeH, dt, hasSize, hasAttraction ? 0.6 : 0);
+            if (hitR > 0) wallFlashRight = 1.0;
+            drawBoxParticles(
+                realParticles, x2, y0, boxW, activeH,
+                hasSize ? '#fbbf24' : (hasAttraction ? '#fb7185' : '#38bdf8'),
+                hasAttraction,
+                hasAttraction
+            );
+
+            // 右側の壁衝突発光（引力がある STEP 3, 4 では弱くなることを視覚化）
+            if (wallFlashRight > 0) {
+                gasCtx.save();
+                const alpha = hasAttraction ? wallFlashRight * 0.25 : wallFlashRight * 0.85;
+                gasCtx.strokeStyle = hasAttraction
+                    ? `rgba(251, 113, 133, ${alpha})`
+                    : `rgba(253, 224, 71, ${alpha})`;
+                gasCtx.lineWidth = hasAttraction ? 2 : 4;
+                gasCtx.strokeRect(x2 - 1, y0 - 1, boxW + 2, boxH + 2);
+                gasCtx.restore();
+            }
+
+            // STEP 3 & 4 では壁付近に「実測圧力 P < P_理想」の注釈バッジを表示
+            if (hasAttraction) {
+                gasCtx.save();
+                gasCtx.fillStyle = 'rgba(136, 19, 55, 0.85)';
+                gasCtx.fillRect(x2 + 10, y0 + activeH - 24, boxW - 20, 18);
+                gasCtx.fillStyle = '#fecdd3';
+                gasCtx.font = 'bold 10px "Noto Sans JP", sans-serif';
+                gasCtx.textAlign = 'center';
+                gasCtx.fillText('← 引力で減速：実測 P ＜ 理想 P', x2 + boxW / 2, y0 + activeH - 11);
+                gasCtx.restore();
+            }
+        }
+
+        // モード③描画：定数 a, b シミュレーター
+        function renderSimulatorCanvas(w, h, dt) {
+            const boxW = Math.min(w * 0.72, 420);
+            const boxH = h - 76;
+            const x0 = (w - boxW) / 2;
+            const y0 = 46;
+
+            drawContainerBox(x0, y0, boxW, boxH, `設定気体モデル（a = ${simA.toFixed(2)}, b = ${simB.toFixed(1)}×10⁻⁵）`, '#fbbf24', '');
+            stepBoxParticles(realParticles, x0, y0, boxW, boxH, dt, simB > 0, simA);
+            drawBoxParticles(realParticles, x0, y0, boxW, boxH, '#fbbf24', simA > 0.05, simA > 0.15);
+        }
+
+        function drawContainerBox(x, y, w, h, topLabel, color, bottomLabel) {
+            gasCtx.save();
+            gasCtx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+            gasCtx.fillRect(x, y, w, h);
+            gasCtx.strokeStyle = color;
+            gasCtx.lineWidth = 2;
+            gasCtx.strokeRect(x, y, w, h);
+
+            gasCtx.fillStyle = color;
+            gasCtx.font = 'bold 12px "Noto Sans JP", sans-serif';
+            gasCtx.textAlign = 'center';
+            gasCtx.fillText(topLabel, x + w / 2, y - 10);
+
+            if (bottomLabel) {
+                gasCtx.fillStyle = '#cbd5e1';
+                gasCtx.font = '11px "Noto Sans JP", sans-serif';
+                gasCtx.fillText(bottomLabel, x + w / 2, y + h + 16);
+            }
+            gasCtx.restore();
+        }
+
+        function stepBoxParticles(list, x0, y0, w, h, dt, solidCollision, aVal) {
+            let wallHits = 0;
+            for (let p of list) {
+                let px = x0 + p.nx * w;
+                let py = y0 + p.ny * h;
+                px += p.vx * dt;
+                py += p.vy * dt;
+
+                if (px - p.r < x0) { px = x0 + p.r; p.vx = Math.abs(p.vx); wallHits++; }
+                if (px + p.r > x0 + w) { px = x0 + w - p.r; p.vx = -Math.abs(p.vx); wallHits++; }
+                if (py - p.r < y0) { py = y0 + p.r; p.vy = Math.abs(p.vy); wallHits++; }
+                if (py + p.r > y0 + h) { py = y0 + h - p.r; p.vy = -Math.abs(p.vy); wallHits++; }
+
+                p.nx = (px - x0) / Math.max(20, w);
+                p.ny = (py - y0) / Math.max(20, h);
+            }
+
+            // 実在気体（有限サイズ）の場合は剛体球衝突を行う
+            if (solidCollision) {
+                for (let i = 0; i < list.length; i++) {
+                    for (let j = i + 1; j < list.length; j++) {
+                        const p1 = list[i], p2 = list[j];
+                        const x1 = x0 + p1.nx * w, y1 = y0 + p1.ny * h;
+                        const x2 = x0 + p2.nx * w, y2 = y0 + p2.ny * h;
+                        const dx = x2 - x1, dy = y2 - y1;
+                        const dist = Math.hypot(dx, dy);
+                        const minD = p1.r + p2.r;
+                        if (dist > 0.01 && dist < minD) {
+                            const nx = dx / dist, ny = dy / dist;
+                            const overlap = (minD - dist) * 0.5;
+                            p1.nx = (x1 - nx * overlap - x0) / w;
+                            p1.ny = (y1 - ny * overlap - y0) / h;
+                            p2.nx = (x2 + nx * overlap - x0) / w;
+                            p2.ny = (y2 + ny * overlap - y0) / h;
+
+                            const dvx = p2.vx - p1.vx, dvy = p2.vy - p1.vy;
+                            const vn = dvx * nx + dvy * ny;
+                            if (vn < 0) {
+                                p1.vx += vn * nx; p1.vy += vn * ny;
+                                p2.vx -= vn * nx; p2.vy -= vn * ny;
+                            }
+                        }
+                    }
+                }
+            }
+            return wallHits;
+        }
+
+        function drawBoxParticles(list, x0, y0, w, h, color, showAttraction, showWallPull = false) {
+            // 1. 近接分子間の引力線（赤い破線）
+            if (showAttraction) {
+                gasCtx.save();
+                gasCtx.strokeStyle = 'rgba(244, 63, 94, 0.55)';
+                gasCtx.setLineDash([3, 3]);
+                gasCtx.lineWidth = 1.4;
+                for (let i = 0; i < list.length; i++) {
+                    for (let j = i + 1; j < list.length; j++) {
+                        const x1 = x0 + list[i].nx * w, y1 = y0 + list[i].ny * h;
+                        const x2 = x0 + list[j].nx * w, y2 = y0 + list[j].ny * h;
+                        if (Math.hypot(x2 - x1, y2 - y1) < 62) {
+                            gasCtx.beginPath();
+                            gasCtx.moveTo(x1, y1);
+                            gasCtx.lineTo(x2, y2);
+                            gasCtx.stroke();
+                        }
+                    }
+                }
+                gasCtx.restore();
+            }
+
+            // 2. 粒子本体
+            for (let p of list) {
+                const px = x0 + p.nx * w;
+                const py = y0 + p.ny * h;
+
+                // 壁付近の分子に内側への引力矢印を表示
+                if (showWallPull && (px - x0 < 36 || x0 + w - px < 36)) {
+                    const dir = (px - x0 < 36) ? 1 : -1;
+                    gasCtx.strokeStyle = '#fb7185';
+                    gasCtx.lineWidth = 2;
+                    gasCtx.beginPath();
+                    gasCtx.moveTo(px, py);
+                    gasCtx.lineTo(px + dir * 20, py);
+                    gasCtx.stroke();
+                }
+
+                gasCtx.fillStyle = color;
+                gasCtx.beginPath();
+                gasCtx.arc(px, py, p.r, 0, Math.PI * 2);
+                gasCtx.fill();
+
+                if (p.r > 5) {
+                    gasCtx.strokeStyle = 'rgba(255,255,255,0.45)';
+                    gasCtx.lineWidth = 1;
+                    gasCtx.stroke();
+                }
+            }
+        }
+
+        // グラフ描画（モード①：Z-P曲線 / モード③：P-V等温曲線）
+        function drawGraph() {
+            const rect = graphCanvas.parentElement.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+            if (w <= 0 || h <= 0) return;
+
+            graphCtx.clearRect(0, 0, w, h);
+
+            const padL = 46, padR = 18, padT = 22, padB = 32;
+            const pw = w - padL - padR;
+            const ph = h - padT - padB;
+
+            // 軸とグリッド
+            graphCtx.strokeStyle = '#e2e8f0';
+            graphCtx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+                const gy = padT + (ph * i) / 4;
+                graphCtx.beginPath();
+                graphCtx.moveTo(padL, gy);
+                graphCtx.lineTo(padL + pw, gy);
+                graphCtx.stroke();
+            }
+
+            graphCtx.strokeStyle = '#64748b';
+            graphCtx.lineWidth = 1.5;
+            graphCtx.beginPath();
+            graphCtx.moveTo(padL, padT);
+            graphCtx.lineTo(padL, padT + ph);
+            graphCtx.lineTo(padL + pw, padT + ph);
+            graphCtx.stroke();
+
+            if (currentMode === 'compare') {
+                // Z - P グラフ（Z: 0.15 〜 1.6, P: 0 〜 80 MPa）
+                const minZ = 0.15, maxZ = 1.6;
+                const maxP = 80;
+
+                // Z = 1.0 理想気体ライン
+                const yOne = padT + ph - ((1.0 - minZ) / (maxZ - minZ)) * ph;
+                graphCtx.save();
+                graphCtx.strokeStyle = '#64748b';
+                graphCtx.setLineDash([5, 4]);
+                graphCtx.lineWidth = 1.5;
+                graphCtx.beginPath();
+                graphCtx.moveTo(padL, yOne);
+                graphCtx.lineTo(padL + pw, yOne);
+                graphCtx.stroke();
+                graphCtx.restore();
+
+                graphCtx.fillStyle = '#475569';
+                graphCtx.font = '11px Inter, sans-serif';
+                graphCtx.textAlign = 'right';
+                graphCtx.fillText('1.6', padL - 6, padT + 4);
+                graphCtx.fillText('1.0', padL - 6, yOne + 4);
+                graphCtx.fillText('0.15', padL - 6, padT + ph + 4);
+                graphCtx.fillText('圧力 P [MPa] (0 → 80)', padL + pw, h - 6);
+
+                // 選択中の気体の Z - P 曲線
+                const preset = GAS_PRESETS[selectedGasKey];
+                graphCtx.strokeStyle = '#2563eb';
+                graphCtx.lineWidth = 2.5;
+                graphCtx.beginPath();
+                for (let step = 0; step <= 80; step++) {
+                    const p = Math.max(0.1, (maxP * step) / 80);
+                    const z = calcZFactor(preset.a, preset.b, p, tempK);
+                    const x = padL + (p / maxP) * pw;
+                    const y = padT + ph - ((Math.min(maxZ, Math.max(minZ, z)) - minZ) / (maxZ - minZ)) * ph;
+                    if (step === 0) graphCtx.moveTo(x, y);
+                    else graphCtx.lineTo(x, y);
+                }
+                graphCtx.stroke();
+
+                // 現在の条件点（赤丸）
+                const curZ = calcZFactor(preset.a, preset.b, pMPa, tempK);
+                const cx = padL + (pMPa / maxP) * pw;
+                const cy = padT + ph - ((Math.min(maxZ, Math.max(minZ, curZ)) - minZ) / (maxZ - minZ)) * ph;
+
+                graphCtx.fillStyle = '#dc2626';
+                graphCtx.beginPath();
+                graphCtx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+                graphCtx.fill();
+                graphCtx.strokeStyle = '#ffffff';
+                graphCtx.lineWidth = 1.5;
+                graphCtx.stroke();
+
+            } else if (currentMode === 'simulator') {
+                // P - V 等温曲線（V: 0.08 〜 0.60 L, P: 0 〜 30 MPa）
+                const minV = 0.08, maxV = 0.60;
+                const maxP = 30;
+
+                graphCtx.fillStyle = '#475569';
+                graphCtx.font = '11px Inter, sans-serif';
+                graphCtx.textAlign = 'right';
+                graphCtx.fillText('30', padL - 6, padT + 4);
+                graphCtx.fillText('0', padL - 6, padT + ph + 4);
+                graphCtx.fillText('モル体積 V [L/mol]', padL + pw, h - 6);
+
+                // 1. 理想気体 P = RT / V（破線）
+                graphCtx.save();
+                graphCtx.strokeStyle = '#64748b';
+                graphCtx.setLineDash([5, 4]);
+                graphCtx.lineWidth = 1.8;
+                graphCtx.beginPath();
+                let started1 = false;
+                for (let step = 0; step <= 80; step++) {
+                    const vL = minV + ((maxV - minV) * step) / 80;
+                    const vM3 = vL * 1e-3;
+                    const pVal = (R * simT) / vM3 / 1e6;
+                    if (pVal <= maxP * 1.1) {
+                        const x = padL + ((vL - minV) / (maxV - minV)) * pw;
+                        const y = padT + ph - (Math.min(maxP, pVal) / maxP) * ph;
+                        if (!started1) { graphCtx.moveTo(x, y); started1 = true; }
+                        else graphCtx.lineTo(x, y);
+                    }
+                }
+                graphCtx.stroke();
+                graphCtx.restore();
+
+                // 2. ファンデルワールス曲線（実線）
+                const b = simB * 1e-5;
+                graphCtx.strokeStyle = '#2563eb';
+                graphCtx.lineWidth = 2.6;
+                graphCtx.beginPath();
+                let started2 = false;
+                for (let step = 0; step <= 100; step++) {
+                    const vL = minV + ((maxV - minV) * step) / 100;
+                    const vM3 = vL * 1e-3;
+                    if (vM3 <= b * 1.08) continue;
+                    const pVal = ((R * simT) / (vM3 - b) - simA / (vM3 * vM3)) / 1e6;
+                    if (pVal >= 0 && pVal <= maxP * 1.05) {
+                        const x = padL + ((vL - minV) / (maxV - minV)) * pw;
+                        const y = padT + ph - (Math.min(maxP, pVal) / maxP) * ph;
+                        if (!started2) { graphCtx.moveTo(x, y); started2 = true; }
+                        else graphCtx.lineTo(x, y);
+                    }
+                }
+                graphCtx.stroke();
+            }
+        }
+
+        window.onload = function() {
+            resizeCanvases();
+            onCompareParamChange();
+            lastTime = performance.now();
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>
