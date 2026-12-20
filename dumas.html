@@ -412,65 +412,6 @@
             </div>
         </section>
 
-        <!-- 3. この実験の解説と補正の導出式 -->
-        <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6">
-            <h2 class="text-base sm:text-lg font-bold text-slate-900 border-b border-slate-200 pb-2.5 mb-4">
-                📖 デュマ法の原理と「空気の追い出し補正」の導出
-            </h2>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-700 leading-relaxed">
-                <!-- 左側：実験の原理 -->
-                <div class="space-y-3">
-                    <div class="bg-blue-50/70 border border-blue-200 rounded-lg p-3.5">
-                        <div class="font-bold text-blue-900 mb-1">1. 高温（手順④）における気体の状態方程式</div>
-                        <p class="text-xs sm:text-sm mb-2">
-                            ヘキサン（沸点 <span class="chem-inline">68.7℃</span>）を <span class="chem-inline">90℃</span> 付近の湯浴で加熱すると、すべて気体となり、余分な蒸気と元の空気はアルミ箔の小さな穴から外へ押し出されます。この瞬間、フラスコ内の気体について以下が成り立ちます。
-                        </p>
-                        <ul class="text-xs space-y-1 text-slate-800 bg-white p-2.5 rounded border border-blue-100">
-                            <li>・<strong>圧力 <span class="chem-inline"><i>P</i></span></strong>：穴が開いているため<strong>大気圧 <span class="chem-inline"><i>P</i></span></strong> と等しい</li>
-                            <li>・<strong>体積 <span class="chem-inline"><i>V</i></span></strong>：丸底フラスコの<strong>内容積 <span class="chem-inline"><i>V</i></span></strong> と等しい</li>
-                            <li>・<strong>温度 <span class="chem-inline"><i>T</i></span></strong>：湯浴の温度 <span class="chem-inline">(273 + <i>t</i><sub>湯</sub>) [K]</span> と等しい</li>
-                        </ul>
-                    </div>
-
-                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-3.5">
-                        <div class="font-bold text-slate-900 mb-1">2. なぜピンホール（小さな穴）をあけるのか？</div>
-                        <p class="text-xs sm:text-sm">
-                            密閉すると加熱時に内圧が急上昇してフラスコが破裂する危険があるほか、余分なヘキサン蒸気や元の空気を外へ逃がして「フラスコ内を大気圧・温度 <span class="chem-inline"><i>T</i></span> のヘキサン蒸気だけで満たす」ために針穴をあけています。
-                        </p>
-                    </div>
-                </div>
-
-                <!-- 右側：補正の式と理由 -->
-                <div class="bg-amber-50/60 border border-amber-200 rounded-lg p-3.5 sm:p-4 space-y-2.5">
-                    <div class="font-bold text-amber-950 border-b border-amber-200/80 pb-1.5">
-                        💡 なぜ補正が必要なのか？（w<sub>2</sub> − w<sub>1</sub> の落とし穴）
-                    </div>
-                    <p class="text-xs sm:text-sm text-slate-700">
-                        手順①の質量 <span class="chem-inline">w<sub>1</sub></span> と手順⑥の質量 <span class="chem-inline">w<sub>2</sub></span> の内訳を比べると、次の違いがあります。
-                    </p>
-                    <div class="bg-white p-3 rounded border border-amber-200 text-xs space-y-1.5 font-medium text-slate-800">
-                        <div>・<strong>手順① <span class="chem-inline">w<sub>1</sub></span></strong> ＝ 容器 ＋ <span class="text-blue-700 font-bold">全容積 <i>V</i> 分の空気（分圧 <i>P</i>）</span></div>
-                        <div>・<strong>手順⑥ <span class="chem-inline">w<sub>2</sub></span></strong> ＝ 容器 ＋ 液体ヘキサン ＋ 蒸気ヘキサン（分圧 <i>p</i><sub>vap</sub>）＋ <span class="text-rose-700 font-bold">残った空気（分圧 <i>P</i> − <i>p</i><sub>vap</sub>）</span></div>
-                    </div>
-                    <p class="text-xs sm:text-sm text-slate-700">
-                        したがって、単純に <span class="chem-inline">w<sub>2</sub> &minus; w<sub>1</sub></span> を計算すると、室温で蒸発しているヘキサンの分圧 <span class="chem-inline"><i>p</i><sub>vap</sub></span> に相当する空気の質量 <span class="chem-inline">w<sub>a</sub></span> だけ軽く測定されてしまいます。
-                    </p>
-                    <div class="bg-white px-3 py-2 rounded border border-amber-200 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs sm:text-sm font-semibold text-slate-900">
-                        <span class="inline-flex items-center">
-                            <i>w</i><sub>a</sub>&nbsp;=&nbsp;
-                            <span class="frac">
-                                <span class="frac-top"><i>p</i><sub>vap</sub> <i>V</i> &times; 28.8</span>
-                                <span class="frac-bottom"><i>R</i> <i>T</i><sub>室</sub></span>
-                            </span>
-                        </span>
-                        <span>→</span>
-                        <span class="chem-inline"><i>w</i><sub>真</sub> = (<i>w</i><sub>2</sub> &minus; <i>w</i><sub>1</sub>) + <i>w</i><sub>a</sub></span>
-                    </div>
-                </div>
-            </div>
-        </section>
-
     </main>
 
     <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400 tracking-wide">
