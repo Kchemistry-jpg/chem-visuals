@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>金属結晶の構造（体心立方・面心立方・六方最密）｜高校化学3D教材</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js (3D描画) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 2px;
+            font-size: 0.85em;
+            line-height: 1.1;
+        }
+        .frac-top {
+            border-bottom: 1.5px solid currentColor;
+            padding: 0 3px 1px;
+        }
+        .frac-bottom {
+            padding: 1px 3px 0;
+        }
+        .tab-active {
+            background-color: #4f46e5;
+            color: #ffffff;
+            border-color: #4f46e5;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+        }
+        .tab-inactive {
+            background-color: #ffffff;
+            color: #475569;
+            border-color: #cbd5e1;
+        }
+        .tab-inactive:hover {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ヘッダー -->
+    <header class="bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="bg-indigo-600 text-white text-xs font-bold px-2.5 py-1 rounded tracking-wide">ChemVisuals Lab</span>
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-900">金属結晶の構造（3Dモデル）</h1>
+                </div>
+                <span class="text-xs text-slate-500 font-medium">第Ⅰ章 物質の状態｜第3節 固体の構造（2. 金属結晶）</span>
+            </div>
+
+            <!-- 結晶構造切替タブ -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button id="tab-bcc" onclick="selectStructure('bcc')" class="tab-active py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center whitespace-nowrap overflow-hidden text-ellipsis">
+                    ① 体心立方格子（BCC）
+                </button>
+                <button id="tab-fcc" onclick="selectStructure('fcc')" class="tab-inactive py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center whitespace-nowrap overflow-hidden text-ellipsis">
+                    ② 面心立方格子（FCC）
+                </button>
+                <button id="tab-hcp" onclick="selectStructure('hcp')" class="tab-inactive py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center whitespace-nowrap overflow-hidden text-ellipsis">
+                    ③ 六方最密構造（HCP）
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインワークスペース -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-5 space-y-5">
+
+        <!-- 1. 操作コントロールバー -->
+        <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-coord" onclick="toggleCoordHighlight()" class="px-3.5 py-2 rounded-lg border border-amber-400 bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-xs sm:text-sm transition">
+                    ✨ 配位数をハイライト表示
+                </button>
+                <button id="btn-spacefill" onclick="toggleSpaceFill()" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition">
+                    ⚪ 原子サイズ：中（観察用）
+                </button>
+                <button id="btn-slice" onclick="toggleSlice()" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition">
+                    ✂️ 単位格子で切断：OFF
+                </button>
+                <button id="btn-diagonal" onclick="toggleDiagonal()" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition">
+                    📐 対角線補助線：OFF
+                </button>
+                <div class="flex items-center gap-1 ml-1">
+                    <button onclick="zoomCamera(-0.8)" class="px-2.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition" title="拡大">
+                        🔍＋
+                    </button>
+                    <button onclick="zoomCamera(0.8)" class="px-2.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition" title="縮小">
+                        🔍－
+                    </button>
+                </div>
+            </div>
+            <div class="text-xs text-slate-500">
+                ※ ドラッグ／スワイプで回転、ホイール／ピンチで拡大縮小
+            </div>
+            <div class="text-xs text-slate-500">
+                ※ ドラッグ（指でスワイプ）して自由に3D回転できます
+            </div>
+        </section>
+
+        <!-- 2. メインエリア（左：3Dキャンバス / 右：粒子数・配位数・充填率ボード） -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- 左側：3Dビューア (7/12) -->
+            <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                <div class="px-4 py-2.5 bg-slate-800 text-white flex justify-between items-center text-xs">
+                    <span class="font-bold" id="viewer-title">🧊 体心立方格子（Body-Centered Cubic）</span>
+                    <span id="viewer-badge" class="text-amber-300 font-semibold">例：Na, K, Fe, Cr</span>
+                </div>
+
+                <!-- 3Dキャンバスコンテナ -->
+                <div id="three-container" class="relative w-full h-[380px] sm:h-[430px] bg-slate-950 cursor-grab active:cursor-grabbing touch-none"></div>
+
+                <!-- 凡例フッター -->
+                <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                    <div class="flex flex-wrap items-center gap-4">
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-indigo-400 inline-block"></span> 単位格子の原子</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span> 注目する中心原子</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span> 最近接原子（配位数）</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右側：数値・計算解説パネル (5/12) -->
+            <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col justify-between space-y-4">
+                
+                <!-- 3大指標カード -->
+                <div class="grid grid-cols-3 gap-2.5 text-center">
+                    <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3">
+                        <div class="text-[11px] font-bold text-indigo-700">粒子数</div>
+                        <div class="text-2xl font-extrabold text-indigo-950 font-mono mt-0.5"><span id="stat-atoms">2</span><span class="text-xs font-sans font-bold ml-0.5">個</span></div>
+                    </div>
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-3">
+                        <div class="text-[11px] font-bold text-rose-700">配位数</div>
+                        <div class="text-2xl font-extrabold text-rose-950 font-mono mt-0.5"><span id="stat-coord">8</span></div>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+                        <div class="text-[11px] font-bold text-emerald-700">充填率</div>
+                        <div class="text-2xl font-extrabold text-emerald-950 font-mono mt-0.5"><span id="stat-pack">68</span><span class="text-xs font-sans font-bold ml-0.5">%</span></div>
+                    </div>
+                </div>
+
+                <!-- 粒子数の求め方 -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+                    <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                        <span>🧮 単位格子あたりの粒子数の計算</span>
+                    </div>
+                    <div id="calc-atoms-box" class="bg-white border border-slate-200 rounded-lg p-3 text-sm font-mono font-bold text-slate-900 text-center">
+                        頂点 8個 × <span class="frac"><span class="frac-top">1</span><span class="frac-bottom">8</span></span> ＋ 体心 1個 = 2個
+                    </div>
+                    <p id="calc-atoms-desc" class="text-xs text-slate-600 leading-relaxed">
+                        立方体の各頂点にある原子は8個の単位格子で共有されるため1/8個分として数え、中心にある原子は丸ごと1個分として数えます。
+                    </p>
+                </div>
+
+                <!-- 配位数の解説 -->
+                <div class="bg-rose-50/60 border border-rose-200 rounded-xl p-4 space-y-2">
+                    <div class="text-xs font-bold text-rose-900">🎯 配位数（最近接する原子の数）の見方</div>
+                    <p id="coord-desc" class="text-xs text-slate-700 leading-relaxed">
+                        体心の原子（黄色）に注目すると、立方体の8つの頂点にある原子（赤色）すべてが等距離で接しています。よって配位数は <strong>8</strong> です。
+                    </p>
+                </div>
+
+                <!-- 代表的な金属元素 -->
+                <div class="bg-indigo-50/50 border border-indigo-100 rounded-xl p-3.5 text-xs text-slate-700">
+                    <span class="font-bold text-indigo-900">代表的な金属：</span>
+                    <span id="examples-text" class="font-medium">アルカリ金属（Li, Na, K）、Fe（常温）、Cr、W など</span>
+                </div>
+
+                <!-- 1辺 a と原子半径 r の関係式 -->
+                <div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-4 space-y-1.5">
+                    <div class="text-xs font-bold text-emerald-900">📐 1辺 <i>a</i> と原子半径 <i>r</i> の関係式</div>
+                    <div id="ar-formula-box" class="bg-white border border-emerald-200 rounded-lg p-2.5 text-sm font-mono font-bold text-emerald-950 text-center">
+                        √3 <i>a</i> = 4 <i>r</i>
+                    </div>
+                    <p id="ar-desc" class="text-xs text-slate-600 leading-relaxed">
+                        立方体の「体対角線」上に原子が3個（頂点・体心・頂点）ピッタリ接して並びます。対角線の長さは √3 a、原子半径は 4r です。
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400 tracking-wide">
+        ChemVisuals — 高校化学シミュレーション
+    </footer>
+
+    <script>
+        /**
+         * 金属結晶構造 3Dビジュアライザー（Three.js r128）
+         * 体心立方格子（BCC）・面心立方格子（FCC）・六方最密構造（HCP）
+         */
+        const container = document.getElementById('three-container');
+        let scene, camera, renderer, crystalGroup;
+        let currentType = 'bcc';
+        let showCoord = false;
+        let isSpaceFill = false;
+        let isSliced = false;
+        let showDiagonal = false;
+        let activeClippingPlanes = [];
+        let localClippingPlanes = [];
+        // マウス・タッチドラッグ回転用
+        let isDragging = false;
+        let prevX = 0, prevY = 0;
+        let prevPinchDist = null;
+        let cameraDist = 7.8;
+
+        // 結晶データ定義
+        const CRYSTAL_INFO = {
+            bcc: {
+                title: '🧊 体心立方格子（Body-Centered Cubic）',
+                badge: '例：Na, K, Fe, Cr',
+                atoms: 2,
+                coord: 8,
+                pack: 68,
+                calcHtml: '頂点 8 × <span class="frac"><span class="frac-top">1</span><span class="frac-bottom">8</span></span> ＋ 体心 1 ＝ <span class="text-indigo-700">2個</span>',
+                calcDesc: '立方体の8つの頂点にある原子は8個の単位格子で共有されるため1/8個分、体心の原子は丸ごと1個分として数えます。',
+                coordDesc: '「配位数をハイライト表示」を押すと、体心の原子（黄）に等距離で接している8つの頂点の原子（赤）が光ります。配位数は 8 です。',
+                examples: 'アルカリ金属（Li, Na, K）、Fe（常温）、Cr、W など',
+                arFormula: '√3 <i>a</i> = 4 <i>r</i>',
+                arDesc: '立方体の「体対角線」上に原子が3個（頂点・体心・頂点）ピッタリ接して並びます。体対角線の長さは √3 a、原子半径は 4r です。'
+            },
+            fcc: {
+                title: '🧊 面心立方格子（Face-Centered Cubic）',
+                badge: '例：Cu, Al, Ag, Au',
+                atoms: 4,
+                coord: 12,
+                pack: 74,
+                calcHtml: '頂点 8 × <span class="frac"><span class="frac-top">1</span><span class="frac-bottom">8</span></span> ＋ 面心 6 × <span class="frac"><span class="frac-top">1</span><span class="frac-bottom">2</span></span> ＝ <span class="text-indigo-700">4個</span>',
+                calcDesc: '頂点の原子は1/8個分×8＝1個、各面の中心にある原子は2つの単位格子で共有されるため1/2個分×6＝3個、合計4個です。',
+                coordDesc: '面心の原子（黄）に注目すると、同じ平面に4個、上の層に4個、下の層に4個の計12個（赤）が接しています。最密充填の1つで配位数は 12 です。',
+                examples: 'Cu, Al, Ag, Au, Pt, Ni, Pb など',
+                arFormula: '√2 <i>a</i> = 4 <i>r</i>',
+                arDesc: '各面の「面對角線」上に原子が3個（頂点・面心・頂点）ピッタリ接して並びます。面對角線の長さは √2 a、原子半径は 4r です。'
+            },
+            hcp: {
+                title: '🧊 六方最密構造（Hexagonal Close-Packed）',
+                badge: '例：Mg, Zn, Ti, Be',
+                atoms: 6,
+                coord: 12,
+                pack: 74,
+                calcHtml: '正六角柱：頂点 12×<span class="frac"><span class="frac-top">1</span><span class="frac-bottom">6</span></span>＋面心 2×<span class="frac"><span class="frac-top">1</span><span class="frac-bottom">2</span></span>＋内部 3 ＝ <span class="text-indigo-700">6個</span><div class="text-xs text-slate-600 mt-1.5 pt-1.5 border-t border-slate-200 font-normal">単位格子（1/3の四角柱）＝ 6 ÷ 3 ＝ <strong class="text-indigo-700">2個</strong></div>',
+                calcDesc: '正六角柱全体なら内部の原子は丸ごと3個ですが、1/3の単位格子（ひし形四角柱）で切ると、境界をまたぐ内部原子の破片が「合わせて1個分」になります（頂点合わせて1個分＋内部1個分＝計2個）。',
+                coordDesc: '上面の中心の原子（黄）に注目すると、同じ層の周囲に6個、下の層に3個、さらに上の層に3個の計12個（赤）が接します。配位数は 12 です。',
+                examples: 'Mg, Zn, Ti, Be, Co など',
+                arFormula: '<i>a</i> = 2 <i>r</i>',
+                arDesc: '上面・下面の正六角形の1辺に沿って隣接する原子2個がピッタリ接して並びます。1辺の長さ a は原子直径 2r と等しくなります。'
+            }
+        };
+
+        function initThree() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0f172a);
+
+            const w = container.clientWidth || 600;
+            const h = container.clientHeight || 400;
+            camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
+            camera.position.set(4.5, 3.6, 5.2);
+            camera.lookAt(0, 0, 0);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(w, h);
+            renderer.setPixelRatio(window.devicePixelRatio || 1);
+            renderer.localClippingEnabled = true;
+            container.appendChild(renderer.domElement);
+
+            // ライティング
+            const ambient = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambient);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+            dirLight.position.set(6, 10, 8);
+            scene.add(dirLight);
+
+            const backLight = new THREE.DirectionalLight(0x6366f1, 0.35);
+            backLight.position.set(-6, -4, -6);
+            scene.add(backLight);
+
+            crystalGroup = new THREE.Group();
+            scene.add(crystalGroup);
+
+            // マウス＆タッチ操作イベント
+            const dom = renderer.domElement;
+            dom.addEventListener('mousedown', (e) => { isDragging = true; prevX = e.clientX; prevY = e.clientY; });
+            window.addEventListener('mouseup', () => { isDragging = false; });
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                const dx = e.clientX - prevX;
+                const dy = e.clientY - prevY;
+                crystalGroup.rotation.y += dx * 0.01;
+                crystalGroup.rotation.x += dy * 0.01;
+                prevX = e.clientX;
+                prevY = e.clientY;
+            });
+
+            dom.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    isDragging = true;
+                    prevPinchDist = null;
+                    prevX = e.touches[0].clientX;
+                    prevY = e.touches[0].clientY;
+                    e.preventDefault();
+                } else if (e.touches.length === 2) {
+                    isDragging = false;
+                    prevPinchDist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    e.preventDefault();
+                }
+            }, { passive: false });
+            window.addEventListener('touchend', () => {
+                isDragging = false;
+                prevPinchDist = null;
+            });
+            window.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 1 && isDragging) {
+                    e.preventDefault();
+                    const dx = e.touches[0].clientX - prevX;
+                    const dy = e.touches[0].clientY - prevY;
+                    crystalGroup.rotation.y += dx * 0.012;
+                    crystalGroup.rotation.x += dy * 0.012;
+                    prevX = e.touches[0].clientX;
+                    prevY = e.touches[0].clientY;
+                } else if (e.touches.length === 2 && prevPinchDist !== null) {
+                    e.preventDefault();
+                    const dist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    const delta = (prevPinchDist - dist) * 0.025;
+                    zoomCamera(delta);
+                    prevPinchDist = dist;
+                }
+            }, { passive: false });
+
+            // マウスホイールでの拡大・縮小
+            dom.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                zoomCamera(e.deltaY * 0.004);
+            }, { passive: false });
+
+            window.addEventListener('resize', () => {
+                const nw = container.clientWidth;
+                const nh = container.clientHeight;
+                if (nw > 0 && nh > 0) {
+                    camera.aspect = nw / nh;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(nw, nh);
+                }
+            });
+
+            buildCrystal(currentType);
+            animate();
+        }
+
+        function addSphere(x, y, z, radius, colorHex, opacity = 1.0, applyClip = false) {
+            const geo = new THREE.SphereGeometry(radius, 32, 24);
+            if (applyClip && isSliced) {
+                // 外側の球面
+                const matOut = new THREE.MeshStandardMaterial({
+                    color: colorHex,
+                    roughness: 0.28,
+                    metalness: 0.35,
+                    transparent: opacity < 1.0,
+                    opacity: opacity,
+                    clippingPlanes: activeClippingPlanes,
+                    clipShadows: true,
+                    side: THREE.FrontSide
+                });
+                const meshOut = new THREE.Mesh(geo, matOut);
+                meshOut.position.set(x, y, z);
+                crystalGroup.add(meshOut);
+
+                // 切断面のフタ（中身が詰まったソリッド断面に見せるための円盤キャップ）
+                const capColor = new THREE.Color(colorHex).lerp(new THREE.Color(0xffffff), 0.22);
+                const capGeo = new THREE.CircleGeometry(radius, 32);
+
+                // 単位格子の各クリッピング平面と球が交差する場合、その断面に円盤キャップを配置
+                localClippingPlanes.forEach((plane, planeIdx) => {
+                    const dist = plane.distanceToPoint(new THREE.Vector3(x, y, z));
+                    if (Math.abs(dist) < radius) {
+                        const capRadius = Math.sqrt(radius * radius - dist * dist);
+                        // 自分自身の平面を除外してクリッピング（Zファイティング・黒モザイク防止）
+                        const otherPlanes = activeClippingPlanes.filter((_, idx) => idx !== planeIdx);
+                        const capMat = new THREE.MeshStandardMaterial({
+                            color: capColor,
+                            roughness: 0.55,
+                            metalness: 0.15,
+                            transparent: opacity < 1.0,
+                            opacity: opacity,
+                            clippingPlanes: otherPlanes,
+                            side: THREE.DoubleSide
+                        });
+                        const capMesh = new THREE.Mesh(capGeo, capMat);
+                        // 平面からごくわずか(0.003)内側へずらして重なりを回避
+                        const capPos = new THREE.Vector3(x, y, z).addScaledVector(plane.normal, -dist + 0.003);
+                        capMesh.position.copy(capPos);
+                        capMesh.lookAt(capPos.clone().add(plane.normal));
+                        capMesh.scale.set(capRadius / radius, capRadius / radius, 1);
+                        crystalGroup.add(capMesh);
+                    }
+                });
+            } else {
+                const mat = new THREE.MeshStandardMaterial({
+                    color: colorHex,
+                    roughness: 0.28,
+                    metalness: 0.35,
+                    transparent: opacity < 1.0,
+                    opacity: opacity,
+                    side: THREE.FrontSide
+                });
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.position.set(x, y, z);
+                crystalGroup.add(mesh);
+            }
+        }
+
+        function addLine(p1, p2, colorHex = 0x94a3b8, opacity = 0.6, dashed = false) {
+            const geo = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(p1[0], p1[1], p1[2]),
+                new THREE.Vector3(p2[0], p2[1], p2[2])
+            ]);
+            let mat;
+            if (dashed) {
+                mat = new THREE.LineDashedMaterial({ color: colorHex, transparent: true, opacity, dashSize: 0.15, gapSize: 0.1 });
+            } else {
+                mat = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity });
+            }
+            const line = new THREE.Line(geo, mat);
+            if (dashed) line.computeLineDistances();
+            crystalGroup.add(line);
+        }
+
+        function zoomCamera(delta) {
+            cameraDist = Math.max(3.5, Math.min(14.0, cameraDist + delta));
+            const dir = camera.position.clone().normalize();
+            camera.position.copy(dir.multiplyScalar(cameraDist));
+        }
+
+        function clearCrystal() {
+            while (crystalGroup.children.length > 0) {
+                const obj = crystalGroup.children[0];
+                if (obj.geometry) obj.geometry.dispose();
+                if (obj.material) {
+                    if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
+                    else obj.material.dispose();
+                }
+                crystalGroup.remove(obj);
+            }
+            localClippingPlanes = [];
+            activeClippingPlanes = [];
+        }
+
+        function buildCrystal(type) {
+            clearCrystal();
+
+            const colorBase = 0x818cf8;     // インディゴ（単位格子の原子）
+            const colorCenter = 0xfbbf24;   // 黄色（注目の中心原子）
+            const colorCoord = 0xf43f5e;    // 赤色（配位原子）
+            const colorNeighbor = 0x6366f1; // 薄いインディゴ（上隣の単位格子のその他原子）
+            const colorDiag = 0x34d399;     // エメラルド（対角線補助線）
+
+            if (type === 'bcc') {
+                const a = 2.4;
+                const h = a / 2;
+                const r = isSpaceFill ? (Math.sqrt(3) * a) / 4 : 0.36;
+                // 切断用クリッピング面（立方体の6面：誤差で消えないようわずかに外側へオフセット）
+                if (isSliced) {
+                    const eps = 0.005;
+                    localClippingPlanes = [
+                        new THREE.Plane(new THREE.Vector3(1, 0, 0), h + eps),
+                        new THREE.Plane(new THREE.Vector3(-1, 0, 0), h + eps),
+                        new THREE.Plane(new THREE.Vector3(0, 1, 0), h + eps),
+                        new THREE.Plane(new THREE.Vector3(0, -1, 0), h + eps),
+                        new THREE.Plane(new THREE.Vector3(0, 0, 1), h + eps),
+                        new THREE.Plane(new THREE.Vector3(0, 0, -1), h + eps)
+                    ];
+                    activeClippingPlanes = localClippingPlanes.map(p => p.clone());
+                }
+
+                // 枠線（立方体）
+                const boxGeo = new THREE.BoxGeometry(a, a, a);
+                const edges = new THREE.EdgesGeometry(boxGeo);
+                const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0xcbd5e1, transparent: true, opacity: 0.7 }));
+                crystalGroup.add(line);
+
+                // 8頂点
+                for (let sx of [-1, 1]) {
+                    for (let sy of [-1, 1]) {
+                        for (let sz of [-1, 1]) {
+                            const c = showCoord ? colorCoord : colorBase;
+                            addSphere(sx * h, sy * h, sz * h, r, c, 1.0, true);
+                            if (showCoord) {
+                                addLine([0, 0, 0], [sx * h, sy * h, sz * h], 0xfb7185, 0.85);
+                            }
+                        }
+                    }
+                }
+                // 体心
+                addSphere(0, 0, 0, r, showCoord ? colorCenter : 0x38bdf8, 1.0, false);
+
+                // 対角線補助線（√3 a = 4r）
+                if (showDiagonal) {
+                    addLine([-h, -h, -h], [h, h, h], colorDiag, 1.0);
+                }
+
+            } else if (type === 'fcc') {
+                const a = 2.6;
+                const h = a / 2;
+                const r = isSpaceFill ? (Math.sqrt(2) * a) / 4 : 0.34;
+                // 切断用クリッピング面（FCC：立方体の6面：誤差で消えないようわずかに外側へオフセット）
+                if (isSliced) {
+                    const eps = 0.005;
+                    localClippingPlanes = [
+                        new THREE.Plane(new THREE.Vector3(1, 0, 0), h + eps),
+                        new THREE.Plane(new THREE.Vector3(-1, 0, 0), h + eps),
+                        new THREE.Plane(new THREE.Vector3(0, 1, 0), h + eps),
+                        new THREE.Plane(new THREE.Vector3(0, -1, 0), h + eps),
+                        new THREE.Plane(new THREE.Vector3(0, 0, 1), h + eps),
+                        new THREE.Plane(new THREE.Vector3(0, 0, -1), h + eps)
+                    ];
+                    activeClippingPlanes = localClippingPlanes.map(p => p.clone());
+                }
+
+                // 元の単位格子の枠線
+                const boxGeo = new THREE.BoxGeometry(a, a, a);
+                const edges = new THREE.EdgesGeometry(boxGeo);
+                crystalGroup.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0xcbd5e1, transparent: true, opacity: 0.7 })));
+
+                // 配位数ハイライト時は上隣の単位格子（破線）を追加
+                if (showCoord) {
+                    const upperEdges = new THREE.EdgesGeometry(new THREE.BoxGeometry(a, a, a));
+                    const upperLine = new THREE.LineSegments(upperEdges, new THREE.LineDashedMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.45, dashSize: 0.16, gapSize: 0.12 }));
+                    upperLine.position.set(0, a, 0);
+                    upperLine.computeLineDistances();
+                    crystalGroup.add(upperLine);
+                }
+
+                // 注目する中心原子（上面の面心）
+                const focus = [0, h, 0];
+
+                // 8頂点
+                for (let sx of [-1, 1]) {
+                    for (let sy of [-1, 1]) {
+                        for (let sz of [-1, 1]) {
+                            const isCoordAtom = showCoord && (sy === 1); // 上面の4頂点
+                            addSphere(sx * h, sy * h, sz * h, r, isCoordAtom ? colorCoord : colorBase, 1.0, true);
+                            if (isCoordAtom) addLine(focus, [sx * h, sy * h, sz * h], 0xfb7185, 0.85);
+                        }
+                    }
+                }
+
+                // 6面心
+                const faces = [
+                    [0, h, 0], [0, -h, 0],
+                    [h, 0, 0], [-h, 0, 0],
+                    [0, 0, h], [0, 0, -h]
+                ];
+                faces.forEach((f, idx) => {
+                    const isFocus = (idx === 0);
+                    const isCoordAtom = showCoord && (idx >= 2); // 側面の4面心
+                    let c = colorBase;
+                    if (showCoord) {
+                        if (isFocus) c = colorCenter;
+                        else if (isCoordAtom) c = colorCoord;
+                    }
+                    addSphere(f[0], f[1], f[2], r, c, 1.0, true);
+                    if (isCoordAtom) addLine(focus, f, 0xfb7185, 0.85);
+                });
+
+                // 上隣の単位格子の原子（配位原子4個＋その他の原子）
+                if (showCoord) {
+                    const upperCoordFaces = [
+                        [h, a, 0], [-h, a, 0],
+                        [0, a, h], [0, a, -h]
+                    ];
+                    upperCoordFaces.forEach(f => {
+                        addSphere(f[0], f[1], f[2], r, colorCoord, 1.0, false);
+                        addLine(focus, f, 0xfb7185, 0.85);
+                    });
+
+                    // 上隣の単位格子の「配位数に関係ない原子」（半透明）
+                    for (let sx of [-1, 1]) {
+                        for (let sz of [-1, 1]) {
+                            addSphere(sx * h, a + h, sz * h, r * 0.92, colorNeighbor, 0.25, false);
+                        }
+                    }
+                    addSphere(0, a + h, 0, r * 0.92, colorNeighbor, 0.25, false);
+                }
+
+                // 対角線補助線（√2 a = 4r）
+                if (showDiagonal) {
+                    addLine([-h, -h, h], [h, h, h], colorDiag, 1.0);
+                }
+
+            } else if (type === 'hcp') {
+                const a = 1.65; // 六角形の1辺
+                const cHeight = a * Math.sqrt(8 / 3); // 理想c軸長
+                const hy = cHeight / 2;
+                const r = isSpaceFill ? a / 2 : 0.31;
+                const hexPts = [];
+                for (let i = 0; i < 6; i++) {
+                    const ang = (i * Math.PI) / 3;
+                    hexPts.push([a * Math.cos(ang), a * Math.sin(ang)]);
+                }
+
+                // 切断用クリッピング面（HCPの真の単位格子＝正六角柱の1/3のひし形四角柱）
+                // 底面の4頂点：p0(0,0)、p1(0°)、p2(60°)、p3(120°)
+                if (isSliced) {
+                    const eps = 0.004;
+                    const v0 = new THREE.Vector3(0, 0, 0);
+                    const v1 = new THREE.Vector3(hexPts[0][0], 0, hexPts[0][1]);
+                    const v2 = new THREE.Vector3(hexPts[1][0], 0, hexPts[1][1]);
+                    const v3 = new THREE.Vector3(hexPts[2][0], 0, hexPts[2][1]);
+
+                    // ひし形の重心（必ず内側にある点）
+                    const center = new THREE.Vector3()
+                        .add(v0).add(v1).add(v2).add(v3).multiplyScalar(0.25);
+
+                    // 2点を通る垂直平面を「必ずひし形の重心が内側（距離 > 0）になる向き」で作るヘルパー
+                    const makeInwardPlane = (pa, pb) => {
+                        const edge = new THREE.Vector3().subVectors(pb, pa);
+                        // 垂直な法線候補（Y軸と外積）
+                        const normal = new THREE.Vector3().crossVectors(edge, new THREE.Vector3(0, 1, 0)).normalize();
+                        const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(normal, pa);
+                        if (plane.distanceToPoint(center) < 0) {
+                            plane.negate();
+                        }
+                        plane.constant += eps;
+                        return plane;
+                    };
+
+                    localClippingPlanes = [
+                        new THREE.Plane(new THREE.Vector3(0, -1, 0), hy + eps),
+                        new THREE.Plane(new THREE.Vector3(0, 1, 0), hy + eps),
+                        makeInwardPlane(v0, v1),
+                        makeInwardPlane(v1, v2),
+                        makeInwardPlane(v2, v3),
+                        makeInwardPlane(v3, v0)
+                    ];
+
+                    activeClippingPlanes = localClippingPlanes.map(p => p.clone());
+                }
+
+                // 元の六角柱の枠線
+                for (let i = 0; i < 6; i++) {
+                    const p1 = hexPts[i];
+                    const p2 = hexPts[(i + 1) % 6];
+                    addLine([p1[0], hy, p1[1]], [p2[0], hy, p2[1]], 0xcbd5e1, isSliced ? 0.25 : 0.7);
+                    addLine([p1[0], -hy, p1[1]], [p2[0], -hy, p2[1]], 0xcbd5e1, isSliced ? 0.25 : 0.7);
+                    addLine([p1[0], -hy, p1[1]], [p1[0], hy, p1[1]], 0xcbd5e1, isSliced ? 0.25 : 0.7);
+                }
+
+                // 切断時は「真の単位格子（1/3のひし形四角柱）」の枠線をハイライト表示
+                if (isSliced) {
+                    const uPts = [[0, 0], hexPts[0], hexPts[1], hexPts[2]];
+                    for (let i = 0; i < 4; i++) {
+                        const up1 = uPts[i];
+                        const up2 = uPts[(i + 1) % 4];
+                        addLine([up1[0], hy, up1[1]], [up2[0], hy, up2[1]], 0x38bdf8, 1.0);
+                        addLine([up1[0], -hy, up1[1]], [up2[0], -hy, up2[1]], 0x38bdf8, 1.0);
+                        addLine([up1[0], -hy, up1[1]], [up1[0], hy, up1[1]], 0x38bdf8, 1.0);
+                    }
+                }
+
+                const focus = [0, hy, 0];
+
+                // 上面・下面の頂点と中心
+                for (let i = 0; i < 6; i++) {
+                    const p = hexPts[i];
+                    // 上面（配位原子6個）
+                    addSphere(p[0], hy, p[1], r, showCoord ? colorCoord : colorBase, 1.0, true);
+                    if (showCoord) addLine(focus, [p[0], hy, p[1]], 0xfb7185, 0.85);
+                    // 下面
+                    addSphere(p[0], -hy, p[1], r, colorBase, 1.0, true);
+                }
+                addSphere(0, hy, 0, r, showCoord ? colorCenter : colorBase, 1.0, true);
+                addSphere(0, -hy, 0, r, colorBase, 1.0, true);
+
+                // 内部3原子（B層）
+                const midR = a / Math.sqrt(3);
+                for (let i = 0; i < 3; i++) {
+                    // 30°, 150°, 270° に配置することで、30°の原子が「大きい破片」、150°の原子が120°の面から「小さい破片」としてはみ出し、合わせて1個分になる
+                    const ang = (i * 2 * Math.PI) / 3 + Math.PI / 6;
+                    const mx = midR * Math.cos(ang);
+                    const mz = midR * Math.sin(ang);
+                    addSphere(mx, 0, mz, r, showCoord ? colorCoord : 0x38bdf8, 1.0, true);
+                    if (showCoord) addLine(focus, [mx, 0, mz], 0xfb7185, 0.85);
+                }
+
+                // 上隣の六角柱の原子（配位原子3個＋その他の原子）
+                if (showCoord) {
+                    for (let i = 0; i < 3; i++) {
+                        const ang = (i * 2 * Math.PI) / 3 + Math.PI / 6;
+                        const mx = midR * Math.cos(ang);
+                        const mz = midR * Math.sin(ang);
+                        addSphere(mx, cHeight, mz, r, colorCoord, 1.0, false);
+                        addLine(focus, [mx, cHeight, mz], 0xfb7185, 0.85);
+                    }
+                    // 上隣の六角柱の上面（配位数に関係ない原子・半透明）
+                    for (let i = 0; i < 6; i++) {
+                        const p = hexPts[i];
+                        addSphere(p[0], hy + cHeight, p[1], r * 0.92, colorNeighbor, 0.25, false);
+                    }
+                    addSphere(0, hy + cHeight, 0, r * 0.92, colorNeighbor, 0.25, false);
+                }
+
+                // 対角線補助線（a = 2r：上面の正六角形の1辺）
+                if (showDiagonal) {
+                    addLine([hexPts[0][0], hy, hexPts[0][1]], [hexPts[1][0], hy, hexPts[1][1]], colorDiag, 1.0);
+                }
+            }
+        }
+
+        function selectStructure(type) {
+            currentType = type;
+
+            // タブの見た目更新
+            ['bcc', 'fcc', 'hcp'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                if (btn) {
+                    btn.className = (t === type)
+                        ? 'tab-active py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center whitespace-nowrap overflow-hidden text-ellipsis'
+                        : 'tab-inactive py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center whitespace-nowrap overflow-hidden text-ellipsis';
+                }
+            });
+
+            // 右側パネル・ヘッダー情報の更新
+            const info = CRYSTAL_INFO[type];
+            document.getElementById('viewer-title').textContent = info.title;
+            document.getElementById('viewer-badge').textContent = info.badge;
+            document.getElementById('stat-atoms').textContent = info.atoms;
+            document.getElementById('stat-coord').textContent = info.coord;
+            document.getElementById('stat-pack').textContent = info.pack;
+            document.getElementById('calc-atoms-box').innerHTML = info.calcHtml;
+            document.getElementById('calc-atoms-desc').textContent = info.calcDesc;
+            document.getElementById('coord-desc').innerHTML = info.coordDesc;
+            document.getElementById('examples-text').textContent = info.examples;
+            document.getElementById('ar-formula-box').innerHTML = info.arFormula;
+            document.getElementById('ar-desc').textContent = info.arDesc;
+
+            buildCrystal(type);
+        }
+
+        function toggleCoordHighlight() {
+            showCoord = !showCoord;
+            const btn = document.getElementById('btn-coord');
+            btn.className = showCoord
+                ? 'px-3.5 py-2 rounded-lg border border-rose-500 bg-rose-600 text-white font-bold text-xs sm:text-sm shadow-sm transition'
+                : 'px-3.5 py-2 rounded-lg border border-amber-400 bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-xs sm:text-sm transition';
+            btn.textContent = showCoord ? '✨ 配位数ハイライト：ON' : '✨ 配位数をハイライト表示';
+            buildCrystal(currentType);
+        }
+
+        function toggleSpaceFill() {
+            isSpaceFill = !isSpaceFill;
+            const btn = document.getElementById('btn-spacefill');
+            btn.textContent = isSpaceFill ? '⚪ 原子サイズ：大（最密充填）' : '⚪ 原子サイズ：中（観察用）';
+            buildCrystal(currentType);
+        }
+
+        function toggleSlice() {
+            isSliced = !isSliced;
+            const btn = document.getElementById('btn-slice');
+            btn.className = isSliced
+                ? 'px-3.5 py-2 rounded-lg border border-sky-500 bg-sky-600 text-white font-bold text-xs sm:text-sm shadow-sm transition'
+                : 'px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition';
+            btn.textContent = isSliced ? '✂️ 単位格子で切断：ON' : '✂️ 単位格子で切断：OFF';
+            buildCrystal(currentType);
+        }
+
+        function toggleDiagonal() {
+            showDiagonal = !showDiagonal;
+            const btn = document.getElementById('btn-diagonal');
+            btn.className = showDiagonal
+                ? 'px-3.5 py-2 rounded-lg border border-emerald-500 bg-emerald-600 text-white font-bold text-xs sm:text-sm shadow-sm transition'
+                : 'px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition';
+            btn.textContent = showDiagonal ? '📐 対角線補助線：ON' : '📐 対角線補助線：OFF';
+            buildCrystal(currentType);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (isSliced && localClippingPlanes.length > 0 && activeClippingPlanes.length === localClippingPlanes.length) {
+                crystalGroup.updateMatrixWorld();
+                for (let i = 0; i < localClippingPlanes.length; i++) {
+                    activeClippingPlanes[i].copy(localClippingPlanes[i]).applyMatrix4(crystalGroup.matrixWorld);
+                }
+            }
+            renderer.render(scene, camera);
+        }
+
+        window.onload = initThree;
+    </script>
+</body>
+</html>
