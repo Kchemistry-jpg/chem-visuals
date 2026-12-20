@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>面心立方格子と六方最密構造の違い｜高校化学3D教材</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js (3D描画) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 7px;
+            border-radius: 9999px;
+            background: #cbd5e1;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4f46e5;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        .tab-active {
+            background-color: #4f46e5;
+            color: #ffffff;
+            border-color: #4f46e5;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+        }
+        .tab-inactive {
+            background-color: #ffffff;
+            color: #475569;
+            border-color: #cbd5e1;
+        }
+        .tab-inactive:hover {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ヘッダー -->
+    <header class="bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="bg-indigo-600 text-white text-xs font-bold px-2.5 py-1 rounded tracking-wide">ChemVisuals Lab</span>
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-900">面心立方格子と六方最密構造の違い</h1>
+                </div>
+                <span class="text-xs text-slate-500 font-medium">第Ⅰ章 物質の状態｜第3節 固体の構造（2. 金属結晶）</span>
+            </div>
+
+            <!-- 学習モード切替タブ -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button id="tab-hcp" onclick="selectStructure('hcp')" class="tab-active py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center">
+                    ① 六方最密構造（HCP）：A → B → A → B 積層
+                </button>
+                <button id="tab-fcc" onclick="selectStructure('fcc')" class="tab-inactive py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center">
+                    ② 面心立方格子（FCC）：A → B → C → A 積層
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインワークスペース -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-5 space-y-5">
+
+        <!-- 1. 操作コントロールパネル -->
+        <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                <!-- 層の分解スライダー -->
+                <div class="md:col-span-6 bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <span class="text-xs sm:text-sm font-bold text-slate-800">↕️ 層の間隔（積層を上下に開いて確認）</span>
+                        <span class="text-xs font-mono font-bold text-indigo-600" id="disp-gap">密着</span>
+                    </div>
+                    <input type="range" id="range-gap" min="0" max="1.6" step="0.05" value="0" class="w-full" oninput="updateLayerGap()">
+                </div>
+
+                <!-- 視点・補助ボタン -->
+                <div class="md:col-span-6 flex flex-wrap items-center gap-2">
+                    <button onclick="setTopView()" class="px-3.5 py-2 rounded-lg border border-sky-400 bg-sky-50 hover:bg-sky-100 text-sky-900 font-bold text-xs sm:text-sm transition">
+                        👁️ 真上から見る（層の重なり確認）
+                    </button>
+                    <button onclick="setIsoView()" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition">
+                        🧊 斜めから見る
+                    </button>
+                    <button id="btn-unit" onclick="toggleUnitOutline()" class="px-3.5 py-2 rounded-lg border border-emerald-400 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-bold text-xs sm:text-sm transition">
+                        📦 3層目のズレ位置を表示：ON
+                    </button>
+                    <button id="btn-fcc-cube" onclick="toggleFccCube()" class="hidden px-3.5 py-2 rounded-lg border border-amber-400 bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-xs sm:text-sm transition">
+                        🧊 FCCの立方体枠を表示：ON
+                    </button>
+                    <button id="btn-slice" onclick="toggleSlice()" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition">
+                        ✂️ 単位格子で切断：OFF
+                    </button>
+                    <div class="flex items-center gap-1 ml-1">
+                        <button onclick="zoomCamera(-0.8)" class="px-2.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition" title="拡大">
+                            🔍＋
+                        </button>
+                        <button onclick="zoomCamera(0.8)" class="px-2.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition" title="縮小">
+                            🔍－
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. メインエリア（左：3Dビューア / 右：比較表＆解説） -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- 左側：3Dビューア (7/12) -->
+            <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                <div class="px-4 py-2.5 bg-slate-800 text-white flex justify-between items-center text-xs">
+                    <span class="font-bold" id="viewer-title">六方最密構造（ABAB…型）</span>
+                    <span class="text-amber-300 font-semibold">ドラッグ／スワイプで自由に回転できます</span>
+                </div>
+
+                <!-- 3Dキャンバス -->
+                <div id="three-container" class="relative w-full h-[380px] sm:h-[430px] bg-slate-950 cursor-grab active:cursor-grabbing touch-none"></div>
+
+                <!-- 層の凡例 -->
+                <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                    <div class="flex flex-wrap items-center gap-4">
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-indigo-400 inline-block"></span> 第1層（A層）</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-400 inline-block"></span> 第2層（B層：くぼみ①）</span>
+                        <span class="flex items-center gap-1.5" id="legend-layer3"><span class="w-3 h-3 rounded-full bg-indigo-400 border border-amber-400 inline-block"></span> 第3層（A層：第1層と真上に一致）</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右側：決定的な違いの比較ボード (5/12) -->
+            <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col justify-between space-y-4">
+                
+                <!-- 現在の構造のポイント -->
+                <div id="point-card" class="bg-indigo-50 border border-indigo-200 rounded-xl p-4 space-y-2">
+                    <div class="text-xs font-bold text-indigo-800" id="point-tag">六方最密構造（HCP）の積層ルール</div>
+                    <h3 class="text-base font-extrabold text-slate-900" id="point-title">3層目が 1層目（A層）の真上に重なる！</h3>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed" id="point-desc">
+                        第2層（B層・水色）のくぼみは2種類あります。六方最密構造では、<strong>第1層（A層）の原子の真上にあるくぼみ</strong>に第3層を置くため、<strong>A → B → A → B…</strong> の2層周期になります。
+                    </p>
+                </div>
+
+                <!-- 共通点 vs 相違点 比較テーブル -->
+                <div>
+                    <div class="text-xs font-bold text-slate-700 mb-2">📊 面心立方格子（FCC）と六方最密構造（HCP）の比較</div>
+                    <table class="w-full text-xs border-collapse border border-slate-200 rounded-lg overflow-hidden">
+                        <thead class="bg-slate-800 text-white">
+                            <tr>
+                                <th class="py-2 px-2.5 text-left border border-slate-700">比較項目</th>
+                                <th class="py-2 px-2.5 text-center border border-slate-700">六方最密 (HCP)</th>
+                                <th class="py-2 px-2.5 text-center border border-slate-700">面心立方 (FCC)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200">
+                            <tr class="bg-amber-50/70">
+                                <td class="py-2 px-2.5 font-bold border border-slate-200">層の重なり方</td>
+                                <td class="py-2 px-2.5 text-center font-bold text-indigo-700 border border-slate-200">ABAB…（2層周期）</td>
+                                <td class="py-2 px-2.5 text-center font-bold text-rose-700 border border-slate-200">ABCABC…（3層周期）</td>
+                            </tr>
+                            <tr>
+                                <td class="py-2 px-2.5 font-bold border border-slate-200">配位数</td>
+                                <td class="py-2 px-2.5 text-center font-mono font-bold border border-slate-200">12</td>
+                                <td class="py-2 px-2.5 text-center font-mono font-bold border border-slate-200">12</td>
+                            </tr>
+                            <tr class="bg-slate-50">
+                                <td class="py-2 px-2.5 font-bold border border-slate-200">充填率</td>
+                                <td class="py-2 px-2.5 text-center font-mono font-bold text-emerald-700 border border-slate-200">74 %（最密）</td>
+                                <td class="py-2 px-2.5 text-center font-mono font-bold text-emerald-700 border border-slate-200">74 %（最密）</td>
+                            </tr>
+                            <tr>
+                                <td class="py-2 px-2.5 font-bold border border-slate-200">代表金属</td>
+                                <td class="py-2 px-2.5 text-center border border-slate-200">Mg, Zn, Ti, Be</td>
+                                <td class="py-2 px-2.5 text-center border border-slate-200">Cu, Al, Ag, Au</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 観察のコツ -->
+                <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-3.5 text-xs text-slate-700 leading-relaxed">
+                    <strong>💡 授業でのチェック方法：</strong><br>
+                    <strong>「👁️ 真上から見る」</strong>ボタンを押したあと、<strong>「① 六方最密」</strong>と<strong>「② 面心立方」</strong>を切り替えると、3層目の原子が「A層の真上（隠れる）」か「別のすき間（C層として見える）」かが一目で分かります！
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400 tracking-wide">
+        ChemVisuals — 高校化学シミュレーション
+    </footer>
+
+    <script>
+        const container = document.getElementById('three-container');
+        let scene, camera, renderer, rootGroup;
+        let layerGroups = { A: null, B: null, C: null, guide: null };
+        let currentType = 'hcp';
+        let layerGap = 0;
+        let showGuide = true;
+        let showFccCube = true;
+        let isSliced = false;
+        let localClippingPlanes = [];
+        let activeClippingPlanes = [];
+        let fccSlicedFrame = null;
+
+        let isDragging = false;
+        let prevX = 0, prevY = 0;
+        let prevPinchDist = null;
+        let cameraDist = 8.4;
+
+        function zoomCamera(delta) {
+            cameraDist = Math.max(3.5, Math.min(16.0, cameraDist + delta));
+            const dir = camera.position.clone().normalize();
+            camera.position.copy(dir.multiplyScalar(cameraDist));
+        }
+
+        function initThree() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0f172a);
+
+            const w = container.clientWidth || 600;
+            const h = container.clientHeight || 400;
+            camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
+            camera.position.set(4.8, 4.2, 5.8);
+            camera.lookAt(0, 0, 0);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(w, h);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.localClippingEnabled = true;
+            container.innerHTML = '';
+            container.appendChild(renderer.domElement);
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.45));
+            const dir = new THREE.DirectionalLight(0xffffff, 0.65);
+            dir.position.set(6, 10, 8);
+            scene.add(dir);
+            const dir2 = new THREE.DirectionalLight(0xffffff, 0.25);
+            dir2.position.set(-6, -8, -6);
+            scene.add(dir2);
+
+            rootGroup = new THREE.Group();
+            scene.add(rootGroup);
+
+            const dom = renderer.domElement;
+            dom.addEventListener('mousedown', (e) => { isDragging = true; prevX = e.clientX; prevY = e.clientY; });
+            window.addEventListener('mouseup', () => { isDragging = false; });
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                rootGroup.rotation.y += (e.clientX - prevX) * 0.01;
+                rootGroup.rotation.x += (e.clientY - prevY) * 0.01;
+                prevX = e.clientX; prevY = e.clientY;
+            });
+            dom.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    isDragging = true;
+                    prevPinchDist = null;
+                    prevX = e.touches[0].clientX;
+                    prevY = e.touches[0].clientY;
+                    e.preventDefault();
+                } else if (e.touches.length === 2) {
+                    isDragging = false;
+                    prevPinchDist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    e.preventDefault();
+                }
+            }, { passive: false });
+            window.addEventListener('touchend', () => {
+                isDragging = false;
+                prevPinchDist = null;
+            });
+            window.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 1 && isDragging) {
+                    e.preventDefault();
+                    rootGroup.rotation.y += (e.touches[0].clientX - prevX) * 0.012;
+                    rootGroup.rotation.x += (e.touches[0].clientY - prevY) * 0.012;
+                    prevX = e.touches[0].clientX; prevY = e.touches[0].clientY;
+                } else if (e.touches.length === 2 && prevPinchDist !== null) {
+                    e.preventDefault();
+                    const dist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    const delta = (prevPinchDist - dist) * 0.025;
+                    zoomCamera(delta);
+                    prevPinchDist = dist;
+                }
+            }, { passive: false });
+
+            dom.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                zoomCamera(e.deltaY * 0.004);
+            }, { passive: false });
+
+            window.addEventListener('resize', () => {
+                const nw = container.clientWidth, nh = container.clientHeight;
+                if (nw > 0 && nh > 0) {
+                    camera.aspect = nw / nh;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(nw, nh);
+                }
+            });
+
+            buildStacking(currentType);
+            animate();
+        }
+
+        function addAtom(group, x, y, z, r, colorHex, opacity = 1.0) {
+            const geo = new THREE.SphereGeometry(r, 28, 22);
+            const frontMat = new THREE.MeshStandardMaterial({
+                color: colorHex,
+                roughness: 0.4,
+                metalness: 0.1,
+                transparent: opacity < 1.0,
+                opacity,
+                clippingPlanes: isSliced ? activeClippingPlanes : [],
+                clipShadows: false,
+                side: THREE.FrontSide
+            });
+            const mesh = new THREE.Mesh(geo, frontMat);
+            mesh.position.set(x, y, z);
+            group.add(mesh);
+
+            // 切断時のみ、球体の内側（断面）に光の向きに左右されない同色メッシュを重ねて黒ずみを防止
+            if (isSliced) {
+                const innerColor = new THREE.Color(colorHex).multiplyScalar(0.75);
+                const backMat = new THREE.MeshBasicMaterial({
+                    color: innerColor,
+                    transparent: opacity < 1.0,
+                    opacity,
+                    clippingPlanes: activeClippingPlanes,
+                    side: THREE.BackSide
+                });
+                const innerMesh = new THREE.Mesh(geo, backMat);
+                innerMesh.position.set(x, y, z);
+                group.add(innerMesh);
+            }
+        }
+
+        // 切断された球体の断面を「中身の詰まった円形のフタ」で塞ぐヘルパー関数
+        function addSliceCaps(group, localPlanes, atomList, r) {
+            const capMatCache = {};
+            const getCapMat = (colorHex) => {
+                if (!capMatCache[colorHex]) {
+                    capMatCache[colorHex] = new THREE.MeshBasicMaterial({
+                        color: new THREE.Color(colorHex).multiplyScalar(0.88),
+                        side: THREE.DoubleSide,
+                        clippingPlanes: activeClippingPlanes
+                    });
+                }
+                return capMatCache[colorHex];
+            };
+
+            const zAxis = new THREE.Vector3(0, 0, 1);
+            atomList.forEach(({ x, y, z, color }) => {
+                const center = new THREE.Vector3(x, y, z);
+                localPlanes.forEach((plane) => {
+                    const dist = plane.distanceToPoint(center);
+                    // 球が平面と交差している（切られている）場合のみフタを作成
+                    if (Math.abs(dist) < r - 0.002) {
+                        const capRadius = Math.sqrt(r * r - dist * dist);
+                        const capGeo = new THREE.CircleGeometry(capRadius, 28);
+                        const capMesh = new THREE.Mesh(capGeo, getCapMat(color));
+                        // 球の中心から平面へ垂線を下ろした点が断面の中心
+                        const capPos = center.clone().addScaledVector(plane.normal, -dist);
+                        capMesh.position.copy(capPos);
+                        capMesh.quaternion.setFromUnitVectors(zAxis, plane.normal);
+                        group.add(capMesh);
+                    }
+                });
+            });
+        }
+
+        function buildStacking(type) {
+            while (rootGroup.children.length > 0) rootGroup.remove(rootGroup.children[0]);
+            localClippingPlanes = [];
+            activeClippingPlanes = [];
+
+            const a = 1.45;
+            const r = a / 2;
+            const hStep = a * Math.sqrt(2 / 3); // 最密層の層間距離
+
+            // 切断用クリッピング面（localClippingPlanes）の計算
+            if (isSliced) {
+                const eps = 0.004;
+                if (type === 'hcp') {
+                    // HCPの真の単位格子：正六角柱の1/3（ひし形四角柱）
+                    const v0 = new THREE.Vector3(0, 0, 0);
+                    const v1 = new THREE.Vector3(a, 0, 0);
+                    const v2 = new THREE.Vector3(a * Math.cos(Math.PI / 3), 0, a * Math.sin(Math.PI / 3));
+                    const v3 = new THREE.Vector3(a * Math.cos((2 * Math.PI) / 3), 0, a * Math.sin((2 * Math.PI) / 3));
+                    const center = new THREE.Vector3().add(v0).add(v1).add(v2).add(v3).multiplyScalar(0.25);
+
+                    const makeInwardPlane = (pa, pb) => {
+                        const edge = new THREE.Vector3().subVectors(pb, pa);
+                        const normal = new THREE.Vector3().crossVectors(edge, new THREE.Vector3(0, 1, 0)).normalize();
+                        const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(normal, pa);
+                        if (plane.distanceToPoint(center) < 0) plane.negate();
+                        plane.constant += eps;
+                        return plane;
+                    };
+
+                    localClippingPlanes = [
+                        new THREE.Plane(new THREE.Vector3(0, 1, 0), hStep + eps),
+                        new THREE.Plane(new THREE.Vector3(0, -1, 0), hStep + eps),
+                        makeInwardPlane(v0, v1),
+                        makeInwardPlane(v1, v2),
+                        makeInwardPlane(v2, v3),
+                        makeInwardPlane(v3, v0)
+                    ];
+                } else {
+                    // FCCの単位格子（体対角線がY軸に沿った斜め向きの立方体）の6面
+                    const vBottom = new THREE.Vector3(0, -hStep, 0);
+                    const vTop = new THREE.Vector3(0, 2 * hStep, 0);
+                    const bVecs = [];
+                    for (let i = 0; i < 3; i++) {
+                        const ang = (i * 2 * Math.PI) / 3 + Math.PI / 6;
+                        bVecs.push(new THREE.Vector3(
+                            (a / Math.sqrt(3)) * 2 * Math.cos(ang),
+                            hStep,
+                            (a / Math.sqrt(3)) * 2 * Math.sin(ang)
+                        ));
+                    }
+                    const cubeCenter = new THREE.Vector3(0, 0.5 * hStep, 0);
+                    for (let i = 0; i < 3; i++) {
+                        const n = bVecs[i].clone().normalize();
+                        const pLow = new THREE.Plane().setFromNormalAndCoplanarPoint(n, vBottom);
+                        if (pLow.distanceToPoint(cubeCenter) < 0) pLow.negate();
+                        pLow.constant += eps;
+                        localClippingPlanes.push(pLow);
+
+                        const nNeg = n.clone().negate();
+                        const pHigh = new THREE.Plane().setFromNormalAndCoplanarPoint(nNeg, vTop);
+                        if (pHigh.distanceToPoint(cubeCenter) < 0) pHigh.negate();
+                        pHigh.constant += eps;
+                        localClippingPlanes.push(pHigh);
+                    }
+                }
+                activeClippingPlanes = localClippingPlanes.map(p => p.clone());
+            }
+
+            const gA = new THREE.Group(); // 第1層 (A)
+            const gB = new THREE.Group(); // 第2層 (B)
+            const g3 = new THREE.Group(); // 第3層 (A or C)
+            const g4 = new THREE.Group(); // 第4層 (FCCの立方体用 A層頂点)
+            const gGuide = new THREE.Group();
+            const gCube = new THREE.Group();
+
+            if (type === 'hcp' && isSliced) {
+                // 【完璧なHCP単位格子切断（正六角柱の1/3＝ひし形四角柱）】
+                // A層(y = ±hStep): ひし形の4頂点（合計8頂点）→ 合計1個分の原子
+                // B層(y = 0): ひし形の内側（60°方向の重心）に1個まるごと収まる！→ 合計2個
+                const hcpUnitGroup = new THREE.Group();
+                const v0 = new THREE.Vector3(0, 0, 0);
+                const v1 = new THREE.Vector3(a, 0, 0);
+                const v2 = new THREE.Vector3(a * 0.5, 0, a * Math.sqrt(3) * 0.5);
+                const v3 = new THREE.Vector3(-a * 0.5, 0, a * Math.sqrt(3) * 0.5);
+                const centerXZ = new THREE.Vector3().add(v0).add(v1).add(v2).add(v3).multiplyScalar(0.25);
+
+                // ひし形の中心を原点にずらして回転しやすくする
+                const ox = -centerXZ.x, oz = -centerXZ.z;
+                const cornersXZ = [v0, v1, v2, v3].map(v => new THREE.Vector3(v.x + ox, 0, v.z + oz));
+
+                // クリッピング6面（上下 ±hStep ＋ 側面4面）
+                const eps = 0.004;
+                const makeInward = (pa, pb) => {
+                    const edge = new THREE.Vector3().subVectors(pb, pa);
+                    const n = new THREE.Vector3().crossVectors(edge, new THREE.Vector3(0, 1, 0)).normalize();
+                    const p = new THREE.Plane().setFromNormalAndCoplanarPoint(n, pa);
+                    if (p.distanceToPoint(new THREE.Vector3(0, 0, 0)) < 0) p.negate();
+                    p.constant += eps;
+                    return p;
+                };
+                localClippingPlanes = [
+                    new THREE.Plane(new THREE.Vector3(0, 1, 0), hStep + eps),
+                    new THREE.Plane(new THREE.Vector3(0, -1, 0), hStep + eps),
+                    makeInward(cornersXZ[0], cornersXZ[1]),
+                    makeInward(cornersXZ[1], cornersXZ[2]),
+                    makeInward(cornersXZ[2], cornersXZ[3]),
+                    makeInward(cornersXZ[3], cornersXZ[0])
+                ];
+                activeClippingPlanes = localClippingPlanes.map(p => p.clone());
+
+                // A層（下 y=-hStep と 上 y=+hStep）の8頂点原子
+                const hcpAtoms = [];
+                cornersXZ.forEach(p => {
+                    addAtom(hcpUnitGroup, p.x, -hStep, p.z, r, 0x818cf8);
+                    addAtom(hcpUnitGroup, p.x,  hStep, p.z, r, 0x818cf8);
+                    hcpAtoms.push({ x: p.x, y: -hStep, z: p.z, color: 0x818cf8 });
+                    hcpAtoms.push({ x: p.x, y:  hStep, z: p.z, color: 0x818cf8 });
+                });
+
+                // B層（y=0）の1個（v0, v1, v3 の正三角形の重心＝ひし形の内側）
+                const bx = (cornersXZ[0].x + cornersXZ[1].x + cornersXZ[3].x) / 3;
+                const bz = (cornersXZ[0].z + cornersXZ[1].z + cornersXZ[3].z) / 3;
+                addAtom(hcpUnitGroup, bx, 0, bz, r, 0x38bdf8);
+                hcpAtoms.push({ x: bx, y: 0, z: bz, color: 0x38bdf8 });
+
+                // 切断面のフタを追加して空洞を完全に塞ぐ
+                addSliceCaps(hcpUnitGroup, localClippingPlanes, hcpAtoms, r);
+                const hcpEdgeMat = new THREE.LineBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.95 });
+                const addHcpEdge = (p1, p2) => {
+                    hcpUnitGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([p1, p2]), hcpEdgeMat));
+                };
+                for (let i = 0; i < 4; i++) {
+                    const c1 = cornersXZ[i];
+                    const c2 = cornersXZ[(i + 1) % 4];
+                    addHcpEdge(new THREE.Vector3(c1.x, -hStep, c1.z), new THREE.Vector3(c2.x, -hStep, c2.z));
+                    addHcpEdge(new THREE.Vector3(c1.x,  hStep, c1.z), new THREE.Vector3(c2.x,  hStep, c2.z));
+                    addHcpEdge(new THREE.Vector3(c1.x, -hStep, c1.z), new THREE.Vector3(c1.x,  hStep, c1.z));
+                }
+
+                rootGroup.add(hcpUnitGroup);
+                layerGroups = { A: new THREE.Group(), B: new THREE.Group(), C: new THREE.Group(), A2: new THREE.Group(), guide: gGuide, cube: gCube };
+                return;
+            }
+
+            if (type === 'fcc' && isSliced) {
+                // 【完璧なFCC単位格子切断】
+                // 直交座標 (u,v,w) で 1辺 L = a√2 の立方体を作り、体対角線 (1,1,1) を Y軸(0,1,0) に回転させる
+                const L = a * Math.sqrt(2);
+                const h = L / 2;
+                const fccUnitGroup = new THREE.Group();
+                const rotQ = new THREE.Quaternion().setFromUnitVectors(
+                    new THREE.Vector3(1, 1, 1).normalize(),
+                    new THREE.Vector3(0, 1, 0)
+                );
+                fccUnitGroup.quaternion.copy(rotQ);
+
+                // クリッピング6面（立方体の6面：±h）
+                const eps = 0.004;
+                const cubeNormals = [
+                    new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1, 0, 0),
+                    new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, -1, 0),
+                    new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, -1)
+                ];
+                localClippingPlanes = cubeNormals.map(n => {
+                    const wn = n.clone().applyQuaternion(rotQ).normalize();
+                    return new THREE.Plane(wn, h + eps);
+                });
+                activeClippingPlanes = localClippingPlanes.map(p => p.clone());
+
+                // 8頂点（A層＝底・上頂点、B層＝下側3頂点、C層＝上側3頂点）
+                const fccAtoms = [];
+                const corners = [
+                    [-h, -h, -h, 0x818cf8], // 底頂点 (A層)
+                    [ h, -h, -h, 0x38bdf8], [-h,  h, -h, 0x38bdf8], [-h, -h,  h, 0x38bdf8], // B層
+                    [ h,  h, -h, 0xf43f5e], [-h,  h,  h, 0xf43f5e], [ h, -h,  h, 0xf43f5e], // C層
+                    [ h,  h,  h, 0xfbbf24]  // 上頂点 (A層)
+                ];
+                corners.forEach(([x, y, z, col]) => {
+                    addAtom(fccUnitGroup, x, y, z, r, col);
+                    fccAtoms.push({ x, y, z, color: col });
+                });
+
+                // 6面心（B層＝下側3面心、C層＝上側3面心）
+                const faces = [
+                    [ 0,  0, -h, 0x38bdf8], [-h,  0,  0, 0x38bdf8], [ 0, -h,  0, 0x38bdf8], // B層
+                    [ 0,  0,  h, 0xf43f5e], [ h,  0,  0, 0xf43f5e], [ 0,  h,  0, 0xf43f5e]  // C層
+                ];
+                faces.forEach(([x, y, z, col]) => {
+                    addAtom(fccUnitGroup, x, y, z, r, col);
+                    fccAtoms.push({ x, y, z, color: col });
+                });
+
+                // 立方体ローカル座標の6面で断面フタを生成
+                const localCubePlanes = cubeNormals.map(n => new THREE.Plane(n.clone(), h + eps));
+                addSliceCaps(fccUnitGroup, localCubePlanes, fccAtoms, r);
+
+                // 黄色い立方体フレーム
+                const boxEdges = new THREE.EdgesGeometry(new THREE.BoxGeometry(L, L, L));
+                const boxLine = new THREE.LineSegments(boxEdges, new THREE.LineBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.95 }));
+                boxLine.visible = showFccCube;
+                fccSlicedFrame = boxLine;
+                fccUnitGroup.add(boxLine);
+
+                rootGroup.add(fccUnitGroup);
+                layerGroups = { A: new THREE.Group(), B: new THREE.Group(), C: new THREE.Group(), A2: new THREE.Group(), guide: gGuide, cube: gCube };
+                return;
+            }
+
+            // 第1層（A層：中心1個＋周囲6個の最密7原子）
+            addAtom(gA, 0, 0, 0, r, 0x818cf8);
+            for (let i = 0; i < 6; i++) {
+                const ang = (i * Math.PI) / 3;
+                addAtom(gA, a * Math.cos(ang), 0, a * Math.sin(ang), r, 0x818cf8);
+            }
+
+            // 第2層（B層：30°, 150°, 270° のくぼみ3原子）
+            const midR = a / Math.sqrt(3);
+            for (let i = 0; i < 3; i++) {
+                const ang = (i * 2 * Math.PI) / 3 + Math.PI / 6;
+                addAtom(gB, midR * Math.cos(ang), 0, midR * Math.sin(ang), r, 0x38bdf8);
+                // FCC切断時に立方体の「下側3つの頂点」になる原子（面心の2倍の位置）
+                if (type === 'fcc' && isSliced) {
+                    addAtom(gB, 2 * midR * Math.cos(ang), 0, 2 * midR * Math.sin(ang), r, 0x38bdf8);
+                }
+            }
+
+            // 第3層：HCPはA層と同じ位置、FCCは90°, 210°, 330°（C層）に配置
+            if (type === 'hcp') {
+                addAtom(g3, 0, 0, 0, r, 0x818cf8);
+                for (let i = 0; i < 6; i++) {
+                    const ang = (i * Math.PI) / 3;
+                    addAtom(g3, a * Math.cos(ang), 0, a * Math.sin(ang), r, 0x818cf8);
+                }
+            } else {
+                // C層：第1層の真上ではなく、第2層の反対側のくぼみ（90°, 210°, 330°）
+                for (let i = 0; i < 3; i++) {
+                    const ang = (i * 2 * Math.PI) / 3 + Math.PI / 2;
+                    addAtom(g3, midR * Math.cos(ang), 0, midR * Math.sin(ang), r, 0xf43f5e);
+                    // FCC切断時に立方体の「上側3つの頂点」になる原子
+                    if (isSliced) {
+                        addAtom(g3, 2 * midR * Math.cos(ang), 0, 2 * midR * Math.sin(ang), r, 0xf43f5e);
+                    }
+                }
+                // 第4層：FCCの単位格子（立方体）のいちばん上の頂点（再びA層の中心）
+                addAtom(g4, 0, 0, 0, r, 0xfbbf24, 0.92);
+
+                // --- FCCの単位格子（体対角線がY軸に沿った斜め向きの立方体フレーム） ---
+                // 底頂点 vBottom = (0, -hStep, 0)
+                // 最密層の格子定数 a (= 2r) のとき、FCC立方体の3つの基本ベクトルは
+                // B層3原子のうちの1つへ向かうベクトルを2倍したもの…ではなく、
+                // vBottom -> v1, v2, v3 (長さ L = a * √2) が立方体の3辺になる。
+                // 下側の3つの頂点 = B層の3つの面心 (vBottom からの距離 a = L/√2) を通る対角線上の点
+                const vBottom = new THREE.Vector3(0, -hStep, 0);
+                const vTop = new THREE.Vector3(0, 2 * hStep, 0);
+                // 3つの基本辺ベクトル（長さ a√2、互いに直交、すべてY成分が hStep）
+                const bVecs = [];
+                for (let i = 0; i < 3; i++) {
+                    const ang = (i * 2 * Math.PI) / 3 + Math.PI / 6;
+                    bVecs.push(new THREE.Vector3(
+                        (a / Math.sqrt(3)) * 2 * Math.cos(ang),
+                        hStep,
+                        (a / Math.sqrt(3)) * 2 * Math.sin(ang)
+                    ));
+                }
+                const lowCorners = bVecs.map(v => vBottom.clone().add(v));
+                const highCorners = [
+                    lowCorners[0].clone().add(bVecs[1]),
+                    lowCorners[1].clone().add(bVecs[2]),
+                    lowCorners[2].clone().add(bVecs[0])
+                ];
+
+                const cubeEdgeMat = new THREE.LineBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.95 });
+                const addEdge = (p1, p2) => {
+                    const geo = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+                    gCube.add(new THREE.Line(geo, cubeEdgeMat));
+                };
+                for (let i = 0; i < 3; i++) {
+                    addEdge(vBottom, lowCorners[i]);
+                    addEdge(lowCorners[i], highCorners[i]);
+                    addEdge(lowCorners[(i + 1) % 3], highCorners[i]);
+                    addEdge(highCorners[i], vTop);
+                }
+                gCube.visible = showFccCube;
+            }
+
+            // 垂直ガイド線（層の重なりを視覚化）
+            const lineMat = new THREE.LineDashedMaterial({ color: 0xfbbf24, dashSize: 0.14, gapSize: 0.1 });
+            if (type === 'hcp') {
+                const geo = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(0, -1.6, 0), new THREE.Vector3(0, 2.8, 0)
+                ]);
+                const l = new THREE.Line(geo, lineMat);
+                l.computeLineDistances();
+                gGuide.add(l);
+            } else {
+                for (let i = 0; i < 3; i++) {
+                    const ang = (i * 2 * Math.PI) / 3 + Math.PI / 2;
+                    const gx = midR * Math.cos(ang), gz = midR * Math.sin(ang);
+                    const geo = new THREE.BufferGeometry().setFromPoints([
+                        new THREE.Vector3(gx, -1.6, gz), new THREE.Vector3(gx, 2.8, gz)
+                    ]);
+                    const l = new THREE.Line(geo, lineMat);
+                    l.computeLineDistances();
+                    gGuide.add(l);
+                }
+            }
+            layerGroups = { A: gA, B: gB, C: g3, A2: g4, guide: gGuide, cube: gCube };
+            rootGroup.add(gA, gB, g3, g4, gGuide, gCube);
+
+            applyLayerGap(hStep);
+        }
+
+        function applyLayerGap(hStep = 1.45 * Math.sqrt(2 / 3)) {
+            const totalStep = hStep + layerGap;
+            layerGroups.A.position.y = -totalStep;
+            layerGroups.B.position.y = 0;
+            layerGroups.C.position.y = totalStep;
+            if (layerGroups.A2) layerGroups.A2.position.y = 2 * totalStep;
+            if (layerGroups.cube) layerGroups.cube.visible = (currentType === 'fcc' && showFccCube && layerGap === 0);
+            layerGroups.guide.visible = showGuide;
+        }
+
+        function updateLayerGap() {
+            layerGap = parseFloat(document.getElementById('range-gap').value);
+            document.getElementById('disp-gap').textContent = layerGap === 0 ? '密着' : `+${layerGap.toFixed(2)} (分解表示)`;
+            applyLayerGap();
+        }
+
+        function selectStructure(type) {
+            currentType = type;
+            document.getElementById('tab-hcp').className = type === 'hcp'
+                ? 'tab-active py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center'
+                : 'tab-inactive py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center';
+            document.getElementById('tab-fcc').className = type === 'fcc'
+                ? 'tab-active py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center'
+                : 'tab-inactive py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center';
+
+            const vTitle = document.getElementById('viewer-title');
+            const pTag = document.getElementById('point-tag');
+            const pTitle = document.getElementById('point-title');
+            const pDesc = document.getElementById('point-desc');
+            const leg3 = document.getElementById('legend-layer3');
+            const cubeBtn = document.getElementById('btn-fcc-cube');
+
+            if (type === 'hcp') {
+                cubeBtn.classList.add('hidden');
+                vTitle.textContent = '六方最密構造（ABAB…型）';
+                pTag.textContent = '六方最密構造（HCP）の積層ルール';
+                pTitle.textContent = '3層目が 1層目（A層）の真上に重なる！';
+                pDesc.innerHTML = '第2層（B層・水色）のくぼみは2種類あります。六方最密構造では、<strong>第1層（A層）の原子の真上にあるくぼみ</strong>に第3層を置くため、<strong>A → B → A → B…</strong> の2層周期になります。';
+                leg3.innerHTML = '<span class="w-3 h-3 rounded-full bg-indigo-400 border border-amber-400 inline-block"></span> 第3層（A層：第1層と真上に一致）';
+            } else {
+                cubeBtn.classList.remove('hidden');
+                vTitle.textContent = '面心立方格子（ABCABC…型）';
+                pTag.textContent = '面心立方格子（FCC）の積層ルール';
+                pTitle.textContent = '3層目が 1層目とズレた別のくぼみ（C層）に入る！';
+                pDesc.innerHTML = '面心立方格子では、第2層（B層・水色）のくぼみのうち<strong>第1層（A層）の原子と重ならないすき間（赤色＝C層）</strong>に第3層を置きます。<strong>黄色い枠線</strong>のように斜め向きに見ると、ABCAの4層で<strong>立方体の単位格子</strong>が浮かび上がります！';
+                leg3.innerHTML = '<span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span> 第3層（C層） ／ <span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span> 第4層（立方体の上頂点）';
+            }
+
+            buildStacking(type);
+        }
+
+        function setTopView() {
+            rootGroup.rotation.set(Math.PI / 2, 0, 0);
+            camera.position.set(0, 0, cameraDist);
+            camera.lookAt(0, 0, 0);
+        }
+
+        function setIsoView() {
+            rootGroup.rotation.set(0, 0, 0);
+            camera.position.set(4.8, 4.2, 5.8);
+            camera.lookAt(0, 0, 0);
+        }
+
+        function toggleUnitOutline() {
+            showGuide = !showGuide;
+            const btn = document.getElementById('btn-unit');
+            btn.textContent = showGuide ? '📦 3層目のズレ位置を表示：ON' : '📦 3層目のズレ位置を表示：OFF';
+            if (layerGroups.guide) layerGroups.guide.visible = showGuide;
+        }
+
+        function toggleFccCube() {
+            showFccCube = !showFccCube;
+            const btn = document.getElementById('btn-fcc-cube');
+            btn.textContent = showFccCube ? '🧊 FCCの立方体枠を表示：ON' : '🧊 FCCの立方体枠を表示：OFF';
+            if (layerGroups.cube) layerGroups.cube.visible = (currentType === 'fcc' && showFccCube && layerGap === 0);
+            if (fccSlicedFrame) fccSlicedFrame.visible = showFccCube;
+        }
+
+        function toggleSlice() {
+            isSliced = !isSliced;
+            const btn = document.getElementById('btn-slice');
+            btn.className = isSliced
+                ? 'px-3.5 py-2 rounded-lg border border-sky-500 bg-sky-600 text-white font-bold text-xs sm:text-sm shadow-sm transition'
+                : 'px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition';
+            btn.textContent = isSliced ? '✂️ 単位格子で切断：ON' : '✂️ 単位格子で切断：OFF';
+            buildStacking(currentType);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (isSliced && localClippingPlanes.length > 0 && activeClippingPlanes.length === localClippingPlanes.length) {
+                rootGroup.updateMatrixWorld();
+                for (let i = 0; i < localClippingPlanes.length; i++) {
+                    activeClippingPlanes[i].copy(localClippingPlanes[i]).applyMatrix4(rootGroup.matrixWorld);
+                }
+            }
+            renderer.render(scene, camera);
+        }
+
+        window.onload = initThree;
+    </script>
+</body>
+</html>
