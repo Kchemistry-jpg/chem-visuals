@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>平均・瞬間の反応速度と反応速度式の決定｜高校化学アニメーション教材</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+        .chem-inline {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            white-space: nowrap;
+            font-weight: 600;
+            color: #0f172a;
+        }
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 3px;
+            font-size: 0.9em;
+            line-height: 1.15;
+        }
+        .frac-top {
+            border-bottom: 1.5px solid currentColor;
+            padding: 0 4px 2px;
+        }
+        .frac-bottom {
+            padding: 2px 4px 0;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 7px;
+            border-radius: 9999px;
+            background: #cbd5e1;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #059669;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        .tab-active {
+            background-color: #059669;
+            color: #ffffff;
+            border-color: #059669;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+        }
+        .tab-inactive {
+            background-color: #ffffff;
+            color: #475569;
+            border-color: #cbd5e1;
+        }
+        .tab-inactive:hover {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ヘッダー -->
+    <header class="bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="bg-emerald-600 text-white text-xs font-bold px-2.5 py-1 rounded tracking-wide">ChemVisuals Lab</span>
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-900">平均・瞬間の反応速度と反応速度式の決定</h1>
+                </div>
+                <span class="text-xs text-slate-500 font-medium">第Ⅱ章 物質の変化と平衡｜第3節 化学反応の速さ</span>
+            </div>
+
+            <!-- 学習モード切替タブ -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button id="tab-tangent" onclick="switchMode('tangent')" class="tab-active py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center whitespace-nowrap overflow-hidden text-ellipsis">
+                    ① 平均の反応速度 v̄ と瞬間の反応速度 v
+                </button>
+                <button id="tab-initial" onclick="switchMode('initial')" class="tab-inactive py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center whitespace-nowrap overflow-hidden text-ellipsis">
+                    ② 初期速度法による反応速度式の決定
+                </button>
+                <button id="tab-orders" onclick="switchMode('orders')" class="tab-inactive py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center whitespace-nowrap overflow-hidden text-ellipsis">
+                    ③ 0次・1次・2次反応のグラフ比較
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインワークスペース -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-5 space-y-5">
+
+        <!-- 1. 操作・条件設定パネル -->
+        <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5">
+            <h2 class="text-sm font-bold text-slate-700 border-b border-slate-100 pb-2 mb-4 flex flex-wrap items-center justify-between gap-2">
+                <span id="panel-title">📐 測定時間区間 [t₁, t₂] と接線時刻 t の操作</span>
+                <span id="formula-badge" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded border border-emerald-200">
+                    過酸化水素の分解：2H₂O₂ → 2H₂O + O₂（v = k[H₂O₂]）
+                </span>
+            </h2>
+
+            <!-- モード①コントロール：平均速度と瞬間速度 -->
+            <div id="controls-tangent" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-blue-50/60 p-3.5 rounded-lg border border-blue-200">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="text-xs sm:text-sm font-bold text-blue-950">開始時刻 <i>t</i><sub>1</sub></span>
+                            <span class="text-sm font-bold text-blue-600"><span id="disp-t1">10</span> s</span>
+                        </div>
+                        <input type="range" id="range-t1" min="0" max="60" step="1" value="10" class="w-full" oninput="onTangentChange('t1')">
+                        <div class="text-[11px] text-slate-600 mt-1">濃度 [H<sub>2</sub>O<sub>2</sub>]<sub>1</sub> = <span id="disp-c1" class="font-mono font-bold text-slate-900">1.22</span> mol/L</div>
+                    </div>
+
+                    <div class="bg-blue-50/60 p-3.5 rounded-lg border border-blue-200">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="text-xs sm:text-sm font-bold text-blue-950">終了時刻 <i>t</i><sub>2</sub></span>
+                            <span class="text-sm font-bold text-blue-600"><span id="disp-t2">50</span> s</span>
+                        </div>
+                        <input type="range" id="range-t2" min="10" max="80" step="1" value="50" class="w-full" oninput="onTangentChange('t2')">
+                        <div class="text-[11px] text-slate-600 mt-1">濃度 [H<sub>2</sub>O<sub>2</sub>]<sub>2</sub> = <span id="disp-c2" class="font-mono font-bold text-slate-900">0.55</span> mol/L</div>
+                    </div>
+
+                    <div class="bg-rose-50/60 p-3.5 rounded-lg border border-rose-200">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="text-xs sm:text-sm font-bold text-rose-950">瞬間の時刻 <i>t</i>（接線の中心）</span>
+                            <span class="text-sm font-bold text-rose-600"><span id="disp-ttan">30</span> s</span>
+                        </div>
+                        <input type="range" id="range-ttan" min="10" max="70" step="2" value="30" class="w-full" oninput="onTangentChange('tan')">
+                        <div class="mt-1.5 space-y-1">
+                            <div class="text-[11px] text-slate-600">瞬間濃度 = <span id="disp-ctan" class="font-mono font-bold text-slate-900">0.82</span> mol/L ／ 区間幅 Δt = <span id="disp-dt-badge" class="font-mono font-bold text-blue-700">40</span> s</div>
+                            <div class="flex flex-wrap gap-1 pt-0.5">
+                                <button onclick="setSymmetricInterval(60)" class="px-1.5 py-0.5 text-[10px] bg-white border border-slate-300 rounded hover:bg-blue-50 font-bold">Δt=60s</button>
+                                <button onclick="setSymmetricInterval(40)" class="px-1.5 py-0.5 text-[10px] bg-white border border-slate-300 rounded hover:bg-blue-50 font-bold">Δt=40s</button>
+                                <button onclick="setSymmetricInterval(20)" class="px-1.5 py-0.5 text-[10px] bg-white border border-slate-300 rounded hover:bg-blue-50 font-bold">Δt=20s</button>
+                                <button onclick="setSymmetricInterval(10)" class="px-1.5 py-0.5 text-[10px] bg-white border border-slate-300 rounded hover:bg-rose-50 text-rose-700 font-bold">Δt=10s</button>
+                                <button onclick="setSymmetricInterval(5)" class="px-1.5 py-0.5 text-[10px] bg-white border border-slate-300 rounded hover:bg-rose-50 text-rose-700 font-bold">Δt=5s</button>
+                                <button onclick="setSymmetricInterval(2)" class="px-1.5 py-0.5 text-[10px] bg-rose-600 border border-rose-600 rounded text-white hover:bg-rose-700 font-bold">Δt→0 (接線と一致!)</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- モード②コントロール：初期速度法問題セレクター -->
+            <div id="controls-initial" class="hidden space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="selectProblem(0)" id="prob-btn-0" class="px-3 py-1.5 rounded-lg border border-emerald-600 bg-emerald-600 text-white text-xs font-bold shadow-sm transition">
+                            例題 1：2NO + O₂ → 2NO₂（3次反応）
+                        </button>
+                        <button onclick="selectProblem(1)" id="prob-btn-1" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-emerald-50 text-xs font-bold transition">
+                            例題 2：H₂O₂ + 2I⁻ + 2H⁺ → I₂ + 2H₂O（0次を含む）
+                        </button>
+                        <button onclick="selectProblem(2)" id="prob-btn-2" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-emerald-50 text-xs font-bold transition">
+                            例題 3：2N₂O₅ → 4NO₂ + O₂（1次反応と係数比）
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="setRevealStep(Math.max(0, revealStep - 1))" class="px-2.5 py-1.5 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold">
+                            ◀ 戻る
+                        </button>
+                        <button onclick="setRevealStep(Math.min(3, revealStep + 1))" class="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
+                            次の解説ステップ ▶
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- モード③コントロール：反応次数比較 -->
+            <div id="controls-orders" class="hidden space-y-3">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                    <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="text-xs sm:text-sm font-bold text-slate-800">観察時刻 <i>t</i>（半減期の比較）</span>
+                            <span class="text-sm font-bold text-emerald-600"><span id="disp-t3">10.0</span> s</span>
+                        </div>
+                        <input type="range" id="range-t3" min="0" max="30" step="0.5" value="10" class="w-full" oninput="drawMainCanvas()">
+                    </div>
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-lg p-3 text-xs text-slate-700 leading-relaxed">
+                        <strong class="text-emerald-950">比較条件：</strong>初濃度 <span class="chem-inline">[A]<sub>0</sub> = 1.00 mol/L</span>、初期反応速度 <span class="chem-inline"><i>v</i><sub>0</sub> = 0.0693 mol/(L·s)</span> をそろえた<strong>0次反応・1次反応・2次反応</strong>の濃度変化を比較します。
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. メインビジュアル（グラフ・実験表 ＆ 計算ステップ解説） -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- 左側：メインキャンバスまたは実験データ表 (7/12) -->
+            <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                <div class="px-4 py-2.5 bg-slate-800 text-white flex justify-between items-center text-xs">
+                    <span class="font-bold" id="left-header-title">📈 [H₂O₂] − t 曲線における「割線の傾き」と「接線の傾き」</span>
+                    <span id="left-header-badge" class="text-amber-300 font-semibold">青い破線＝平均速度 ／ 赤い実線＝瞬間速度</span>
+                </div>
+
+                <!-- モード①・③用：グラフキャンバス -->
+                <div id="canvas-container" class="relative w-full h-[360px] sm:h-[400px] bg-slate-50">
+                    <canvas id="mainCanvas" class="w-full h-full block"></canvas>
+                </div>
+
+                <!-- モード②用：初期速度法 実験データテーブル -->
+                <div id="table-container" class="hidden p-4 sm:p-5 space-y-4 flex-grow bg-slate-50/50">
+                    <div class="bg-white border border-slate-200 rounded-lg p-3.5">
+                        <div class="text-xs font-bold text-slate-500 mb-1">対象反応式と反応速度式の一般形</div>
+                        <div class="text-base sm:text-lg font-bold text-slate-900" id="prob-reaction-title">
+                            2NO + O<sub>2</sub> → 2NO<sub>2</sub>　（速度式：<span class="text-emerald-700"><i>v</i> = <i>k</i> [NO]<sup><i>x</i></sup> [O<sub>2</sub>]<sup><i>y</i></sup></span>）
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto bg-white rounded-lg border border-slate-200 shadow-sm">
+                        <table class="w-full text-xs sm:text-sm text-center border-collapse">
+                            <thead class="bg-slate-800 text-white" id="prob-table-head">
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 font-mono" id="prob-table-body">
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-slate-700 leading-relaxed" id="prob-hint-box">
+                        💡 <strong>解き方の鉄則：</strong>一方の物質の初濃度が<strong>同じ実験どうし</strong>（例：実験1と実験2）を選び、もう一方の濃度が何倍になったときに初期反応速度 <span class="chem-inline"><i>v</i><sub>0</sub></span> が何倍になるかを比べます！
+                    </div>
+                </div>
+
+                <!-- フッターバー -->
+                <div id="left-footer" class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                    <span>※ 反応物は減少するため、<span class="chem-inline">&Delta;[H<sub>2</sub>O<sub>2</sub>] &lt; 0</span> となり、前にマイナスをつけて <span class="chem-inline"><i>v</i> &gt; 0</span> とします。</span>
+                </div>
+            </div>
+
+            <!-- 右側：リアルタイム計算ボード＆解説パネル (5/12) -->
+            <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col justify-between space-y-4">
+                
+                <!-- モード①右側：平均 vs 瞬間 計算比較 -->
+                <div id="side-tangent" class="space-y-3.5">
+                    <div class="text-xs font-bold text-slate-700 border-b border-slate-200 pb-1.5">
+                        🧮 グラフの傾きから求める反応速度の計算
+                    </div>
+
+                    <!-- 平均の反応速度カード -->
+                    <div class="bg-blue-50/80 border border-blue-200 rounded-lg p-3.5 space-y-1.5">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold text-blue-950">① 平均の反応速度 <i>v̄</i>（区間 [<span id="calc-t1">10</span>s, <span id="calc-t2">50</span>s]）</span>
+                            <span class="text-sm font-mono font-bold text-blue-700"><span id="calc-vavg">0.0168</span> mol/(L·s)</span>
+                        </div>
+                        <div class="text-xs text-slate-700 font-mono bg-white p-2 rounded border border-blue-100">
+                            v̄ = −(<span id="calc-c2">0.55</span> − <span id="calc-c1">1.22</span>) / (<span id="calc-t2b">50</span> − <span id="calc-t1b">10</span>) = <span id="calc-dc">0.67</span> / <span id="calc-dt">40</span>
+                        </div>
+                        <div class="text-[11px] text-blue-900">
+                            → グラフ上の2点 P<sub>1</sub>, P<sub>2</sub> を結ぶ<strong>青い直線（割線）の傾き</strong>。
+                        </div>
+                    </div>
+
+                    <!-- 瞬間の反応速度カード -->
+                    <div class="bg-rose-50/80 border border-rose-200 rounded-lg p-3.5 space-y-1.5">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold text-rose-950">② 瞬間の反応速度 <i>v</i>（時刻 <i>t</i> = <span id="calc-ttan">30</span> s）</span>
+                            <span class="text-sm font-mono font-bold text-rose-700"><span id="calc-vinst">0.0164</span> mol/(L·s)</span>
+                        </div>
+                        <div class="text-xs text-slate-700 font-mono bg-white p-2 rounded border border-rose-100">
+                            v = k [H<sub>2</sub>O<sub>2</sub>] = 0.0200 × <span id="calc-ctan">0.82</span>
+                        </div>
+                        <div class="text-[11px] text-rose-900">
+                            → <strong>Δt → 0</strong> にすると青い割線が<strong>赤い接線</strong>にピタリと重なります！
+                        </div>
+                    </div>
+
+                    <!-- なぜ平均速度と平均モル濃度から k を求めるのか？解説＆検証カード -->
+                    <div class="bg-emerald-50/80 border border-emerald-300 rounded-lg p-3.5 text-xs text-slate-700 space-y-2">
+                        <div class="font-bold text-emerald-950 flex items-center justify-between">
+                            <span>💡 なぜ平均速度と平均濃度から k を求めるの？</span>
+                            <span class="text-[11px] bg-white px-2 py-0.5 rounded border border-emerald-200 font-mono text-emerald-800">真の k = 0.0200 s⁻¹</span>
+                        </div>
+                        <p class="text-[11px] leading-relaxed text-slate-700">
+                            実験で直接測れるのは「ある時間区間 Δt の平均速度 <i>v̄</i>」と「区間の平均モル濃度 <span style="text-decoration: overline;">[H<sub>2</sub>O<sub>2</sub>]</span>」だけです。しかし <strong>Δt を小さくするほど割線が接線に近づく</strong>ため、その比から真の速度定数 <i>k</i> を精度よく求められます！
+                        </p>
+                        <div class="bg-white p-2.5 rounded border border-emerald-200 font-mono text-[11px] space-y-1">
+                            <div>平均濃度 [H<sub>2</sub>O<sub>2</sub>]<sub>平均</sub> = (<span id="calc-c1-avg">1.22</span> + <span id="calc-c2-avg">0.55</span>) / 2 = <strong><span id="calc-cavg">0.885</span> mol/L</strong></div>
+                            <div class="text-emerald-800 font-bold">
+                                k<sub>近似</sub> = v̄ / [H<sub>2</sub>O<sub>2</sub>]<sub>平均</sub> = <span id="calc-kapprox">0.0190</span> s⁻¹ <span id="calc-kdiff" class="text-[10px] font-normal text-slate-500">（真値 0.0200 との差: 5.0%）</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- モード②右側：初期速度法のステップ解説 -->
+                <div id="side-initial" class="hidden space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-1.5">
+                        <span class="text-xs font-bold text-slate-700">📝 ステップ別・解法プロセス</span>
+                        <span class="text-xs font-bold text-emerald-700">STEP <span id="step-num-disp">0</span> / 3</span>
+                    </div>
+
+                    <div id="step-card-1" class="p-3 rounded-lg border border-slate-200 bg-slate-50 opacity-50 transition">
+                        <div class="text-xs font-bold text-blue-800 mb-1">STEP 1：反応次数 <i>x</i> の決定</div>
+                        <div class="text-xs text-slate-700 leading-relaxed" id="step-text-1">「次の解説ステップ」を押すと表示されます</div>
+                    </div>
+
+                    <div id="step-card-2" class="p-3 rounded-lg border border-slate-200 bg-slate-50 opacity-50 transition">
+                        <div class="text-xs font-bold text-purple-800 mb-1">STEP 2：反応次数 <i>y</i> と反応速度式の完成</div>
+                        <div class="text-xs text-slate-700 leading-relaxed" id="step-text-2">「次の解説ステップ」を押すと表示されます</div>
+                    </div>
+
+                    <div id="step-card-3" class="p-3 rounded-lg border border-slate-200 bg-slate-50 opacity-50 transition">
+                        <div class="text-xs font-bold text-emerald-800 mb-1">STEP 3：速度定数 <i>k</i> の数値と単位の算出</div>
+                        <div class="text-xs text-slate-700 leading-relaxed" id="step-text-3">「次の解説ステップ」を押すと表示されます</div>
+                    </div>
+                </div>
+
+                <!-- モード③右側：0次・1次・2次反応の比較表 -->
+                <div id="side-orders" class="hidden space-y-3">
+                    <div class="text-xs font-bold text-slate-700 border-b border-slate-200 pb-1.5">
+                        📊 反応次数ごとの特徴と半減期 <i>t</i><sub>1/2</sub> の違い
+                    </div>
+                    <div class="space-y-2.5 text-xs">
+                        <div class="p-3 rounded-lg bg-slate-50 border border-slate-300">
+                            <div class="font-bold text-slate-900">① 0次反応（v = k）｜灰色線</div>
+                            <p class="text-slate-600 mt-0.5">濃度に関係なく一定の速さで減少する直線。半減期は初濃度に比例（<span class="chem-inline"><i>t</i><sub>1/2</sub> = [A]<sub>0</sub> / 2<i>k</i></span>）。</p>
+                        </div>
+                        <div class="p-3 rounded-lg bg-emerald-50/70 border border-emerald-300">
+                            <div class="font-bold text-emerald-950">② 1次反応（v = k[A]）｜緑色線</div>
+                            <p class="text-slate-700 mt-0.5">濃度が半分になる時間（半減期）が<strong>初濃度によらず常に一定</strong>（<span class="chem-inline"><i>t</i><sub>1/2</sub> = 0.693 / <i>k</i> = 10.0 s</span>）。放射性同位体の崩壊や <span class="chem-inline">H<sub>2</sub>O<sub>2</sub></span> 分解がこの型。</p>
+                        </div>
+                        <div class="p-3 rounded-lg bg-blue-50/70 border border-blue-300">
+                            <div class="font-bold text-blue-950">③ 2次反応（v = k[A]<sup>2</sup>）｜青色線</div>
+                            <p class="text-slate-700 mt-0.5">濃度が下がると速度が急激に遅くなるため、後半の減少が最もゆるやかになる（<span class="chem-inline"><i>t</i><sub>1/2</sub> = 1 / (<i>k</i>[A]<sub>0</sub>)</span>）。</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400 tracking-wide">
+        ChemVisuals — 高校化学シミュレーション
+    </footer>
+
+    <script>
+        /**
+         * 平均・瞬間の反応速度と反応速度式の決定（高校化学教材）
+         */
+        const mainCanvas = document.getElementById('mainCanvas');
+        const ctx = mainCanvas.getContext('2d');
+
+        let currentMode = 'tangent'; // 'tangent' | 'initial' | 'orders'
+
+        // モード①用パラメータ（H2O2 分解: [A] = 1.50 * exp(-0.02 * t)）
+        const C0_H2O2 = 1.50;
+        const K_H2O2 = 0.020;
+        let t1 = 10;
+        let t2 = 50;
+        let tTan = 30;
+
+        // モード②用問題データ
+        const PROBLEMS = [
+            {
+                title: '2NO + O<sub>2</sub> → 2NO<sub>2</sub>　（速度式：<span class="text-emerald-700"><i>v</i> = <i>k</i> [NO]<sup><i>x</i></sup> [O<sub>2</sub>]<sup><i>y</i></sup></span>）',
+                headers: ['実験番号', '[NO]<sub>0</sub> [mol/L]', '[O<sub>2</sub>]<sub>0</sub> [mol/L]', '初期反応速度 v<sub>0</sub> [mol/(L·s)]'],
+                rows: [
+                    ['実験 1', '0.010', '0.010', '2.5 × 10⁻⁵'],
+                    ['実験 2', '0.020', '0.010', '1.0 × 10⁻⁴'],
+                    ['実験 3', '0.010', '0.020', '5.0 × 10⁻⁵']
+                ],
+                hint: '💡 <strong>着眼点：</strong>実験1と2では [O₂]₀ が 0.010 mol/L で一定、実験1と3では [NO]₀ が 0.010 mol/L で一定になっています！',
+                step1: '<strong>実験1と実験2</strong>を比べると、[O₂]₀ は一定で [NO]₀ が <strong>2倍</strong>（0.010 → 0.020）になると、v₀ は <strong>4倍</strong>（2.5×10⁻⁵ → 1.0×10⁻⁴）になっている。2ˣ = 4 より <strong>x = 2</strong>。',
+                step2: '<strong>実験1と実験3</strong>を比べると、[NO]₀ は一定で [O₂]₀ が <strong>2倍</strong>（0.010 → 0.020）になると、v₀ は <strong>2倍</strong>（2.5×10⁻⁵ → 5.0×10⁻⁵）になっている。2ʸ = 2 より <strong>y = 1</strong>。<br>よって反応速度式は <strong>v = k [NO]² [O₂]</strong>（全体で3次反応）。',
+                step3: '実験1の値を代入すると：<br>k = (2.5 × 10⁻⁵) / { (0.010)² × 0.010 } = <strong>25 L²/(mol²·s)</strong>'
+            },
+            {
+                title: 'H<sub>2</sub>O<sub>2</sub> + 2I<sup>−</sup> + 2H<sup>+</sup> → I<sub>2</sub> + 2H<sub>2</sub>O　（速度式：<span class="text-emerald-700"><i>v</i> = <i>k</i> [H<sub>2</sub>O<sub>2</sub>]<sup><i>x</i></sup> [I<sup>−</sup>]<sup><i>y</i></sup> [H<sup>+</sup>]<sup><i>z</i></sup></span>）',
+                headers: ['実験', '[H<sub>2</sub>O<sub>2</sub>]<sub>0</sub>', '[I<sup>−</sup>]<sub>0</sub>', '[H<sup>+</sup>]<sub>0</sub>', '初期速度 v<sub>0</sub> [mol/(L·s)]'],
+                rows: [
+                    ['1', '0.10', '0.10', '0.10', '1.2 × 10⁻⁴'],
+                    ['2', '0.20', '0.10', '0.10', '2.4 × 10⁻⁴'],
+                    ['3', '0.10', '0.20', '0.10', '2.4 × 10⁻⁴'],
+                    ['4', '0.10', '0.10', '0.30', '1.2 × 10⁻⁴']
+                ],
+                hint: '💡 <strong>着眼点：</strong>実験1と4に注目！[H⁺]₀ を 3倍 にしても初期速度 v₀ がまったく変化していないことに気づけるかがポイントです。',
+                step1: '<strong>実験1と2</strong>より [H₂O₂]₀ が 2倍で v₀ も 2倍 → <strong>x = 1</strong>。<br><strong>実験1と3</strong>より [I⁻]₀ が 2倍で v₀ も 2倍 → <strong>y = 1</strong>。',
+                step2: '<strong>実験1と4</strong>より [H⁺]₀ を <strong>3倍</strong>（0.10 → 0.30）にしても v₀ は変化しない（1倍）。3ᶻ = 1 より <strong>z = 0</strong>（[H⁺] には無関係）。<br>よって反応速度式は <strong>v = k [H<sub>2</sub>O<sub>2</sub>] [I<sup>−</sup>]</strong>。',
+                step3: '実験1の値を代入すると：<br>k = (1.2 × 10⁻⁴) / (0.10 × 0.10) = <strong>1.2 × 10⁻² L/(mol·s)</strong>'
+            },
+            {
+                title: '2N<sub>2</sub>O<sub>5</sub> → 4NO<sub>2</sub> + O<sub>2</sub>　（N<sub>2</sub>O<sub>5</sub> の分解速度式：<span class="text-emerald-700"><i>v</i> = <i>k</i> [N<sub>2</sub>O<sub>5</sub>]<sup><i>x</i></sup></span>）',
+                headers: ['実験番号', '初濃度 [N<sub>2</sub>O<sub>5</sub>]<sub>0</sub> [mol/L]', 'N<sub>2</sub>O<sub>5</sub> の分解速度 v [mol/(L·s)]', 'O<sub>2</sub> の生成速度 v(O<sub>2</sub>) [mol/(L·s)]'],
+                rows: [
+                    ['実験 1', '0.20', '1.4 × 10⁻⁴', '7.0 × 10⁻⁵'],
+                    ['実験 2', '0.40', '2.8 × 10⁻⁴', '1.4 × 10⁻⁴'],
+                    ['実験 3', '0.60', '4.2 × 10⁻⁴', '2.1 × 10⁻⁴']
+                ],
+                hint: '💡 <strong>着眼点：</strong>化学反応式の係数は「2」ですが、実験データから実際の反応次数 x を判定します。また係数比 2 : 1 にも注目！',
+                step1: '<strong>実験1と実験2</strong>を比べると、[N₂O₅]₀ が <strong>2倍</strong>（0.20 → 0.40）になると分解速度 v も <strong>2倍</strong>（1.4×10⁻⁴ → 2.8×10⁻⁴）になっている。2ˣ = 2 より <strong>x = 1</strong>。',
+                step2: '反応速度式は <strong>v = k [N<sub>2</sub>O<sub>5</sub>]</strong>（1次反応）。<br>※ 化学反応式の係数（2）と反応次数（1）は一致しない典型例です。',
+                step3: '実験1より k = (1.4 × 10⁻⁴) / 0.20 = <strong>7.0 × 10⁻⁴ s⁻¹</strong>。<br>また、係数比（2N₂O₅ : 1O₂）より <strong>v(O₂) = 1/2 v</strong> となることも確認できます。'
+            }
+        ];
+        let currentProbIdx = 0;
+        let revealStep = 0;
+
+        function resizeCanvas() {
+            const dpr = window.devicePixelRatio || 1;
+            const rect = mainCanvas.parentElement.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                mainCanvas.width = rect.width * dpr;
+                mainCanvas.height = rect.height * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            drawMainCanvas();
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        function switchMode(mode) {
+            currentMode = mode;
+            ['tangent', 'initial', 'orders'].forEach(m => {
+                const btn = document.getElementById('tab-' + m);
+                btn.className = (m === mode)
+                    ? 'tab-active py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center whitespace-nowrap overflow-hidden text-ellipsis'
+                    : 'tab-inactive py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-bold transition text-center whitespace-nowrap overflow-hidden text-ellipsis';
+            });
+
+            document.getElementById('controls-tangent').classList.toggle('hidden', mode !== 'tangent');
+            document.getElementById('controls-initial').classList.toggle('hidden', mode !== 'initial');
+            document.getElementById('controls-orders').classList.toggle('hidden', mode !== 'orders');
+
+            document.getElementById('canvas-container').classList.toggle('hidden', mode === 'initial');
+            document.getElementById('table-container').classList.toggle('hidden', mode !== 'initial');
+
+            document.getElementById('side-tangent').classList.toggle('hidden', mode !== 'tangent');
+            document.getElementById('side-initial').classList.toggle('hidden', mode !== 'initial');
+            document.getElementById('side-orders').classList.toggle('hidden', mode !== 'orders');
+
+            const pTitle = document.getElementById('panel-title');
+            const badge = document.getElementById('formula-badge');
+            const lTitle = document.getElementById('left-header-title');
+            const lBadge = document.getElementById('left-header-badge');
+            const lFoot = document.getElementById('left-footer');
+
+            if (mode === 'tangent') {
+                pTitle.textContent = '📐 測定時間区間 [t₁, t₂] と接線時刻 t の操作';
+                badge.textContent = '過酸化水素の分解：2H₂O₂ → 2H₂O + O₂（v = k[H₂O₂]）';
+                lTitle.textContent = '📈 [H₂O₂] − t 曲線における「割線の傾き」と「接線の傾き」';
+                lBadge.textContent = '青い破線＝平均速度 ／ 赤い実線＝瞬間速度';
+                lFoot.innerHTML = '<span>※ 反応物は減少するため、<span class="chem-inline">&Delta;[H<sub>2</sub>O<sub>2</sub>] &lt; 0</span> となり、前にマイナスをつけて <span class="chem-inline"><i>v</i> &gt; 0</span> とします。</span>';
+                onTangentChange('init');
+            } else if (mode === 'initial') {
+                pTitle.textContent = '🧪 初期速度法の演習問題（実験データ表から反応次数と k を決定）';
+                badge.textContent = 'v = k [A]ˣ [B]ʸ の次数 x, y を求める';
+                lTitle.textContent = '📋 実験データ表（初濃度と初期反応速度の測定結果）';
+                lBadge.textContent = '右側パネルの「次の解説ステップ」で順を追って確認';
+                lFoot.innerHTML = '<span>※ 一方の初濃度が同じ2つの実験を比較して、倍率から次数を求めます。</span>';
+                selectProblem(currentProbIdx);
+            } else {
+                pTitle.textContent = '📊 0次・1次・2次反応の濃度減少曲線と半減期の比較';
+                badge.textContent = '初濃度 [A]₀ = 1.00 mol/L, 初期速度 v₀ = 0.0693 mol/(L·s) 共通';
+                lTitle.textContent = '📈 反応次数による濃度 [A] − 時間 t 曲線の違い';
+                lBadge.textContent = '緑線（1次反応）は 10 s ごとに濃度が半分になる！';
+                lFoot.innerHTML = '<span>※ 半減期が初濃度によらず一定になるのは<strong>1次反応</strong>だけの特徴です。</span>';
+            }
+
+            setTimeout(resizeCanvas, 10);
+        }
+
+        // モード①関数
+        function getConcH2O2(t) {
+            return C0_H2O2 * Math.exp(-K_H2O2 * t);
+        }
+
+        function onTangentChange(source) {
+            t1 = parseInt(document.getElementById('range-t1').value, 10);
+            t2 = parseInt(document.getElementById('range-t2').value, 10);
+            tTan = parseInt(document.getElementById('range-ttan').value, 10);
+
+            if (source === 't1' && t1 >= t2) {
+                t2 = Math.min(80, t1 + 5);
+                document.getElementById('range-t2').value = t2;
+            } else if (source === 't2' && t2 <= t1) {
+                t1 = Math.max(0, t2 - 5);
+                document.getElementById('range-t1').value = t1;
+            }
+
+            const c1 = getConcH2O2(t1);
+            const c2 = getConcH2O2(t2);
+            const cTan = getConcH2O2(tTan);
+
+            const vAvg = -(c2 - c1) / (t2 - t1);
+            const vInst = K_H2O2 * cTan;
+            const cAvg = (c1 + c2) / 2;
+            const kApprox = vAvg / cAvg;
+            const diffPct = Math.abs((kApprox - K_H2O2) / K_H2O2) * 100;
+
+            document.getElementById('disp-t1').textContent = t1;
+            document.getElementById('disp-t2').textContent = t2;
+            document.getElementById('disp-ttan').textContent = tTan;
+            document.getElementById('disp-c1').textContent = c1.toFixed(2);
+            document.getElementById('disp-c2').textContent = c2.toFixed(2);
+            document.getElementById('disp-ctan').textContent = cTan.toFixed(2);
+            document.getElementById('disp-dt-badge').textContent = (t2 - t1);
+
+            document.getElementById('calc-t1').textContent = t1;
+            document.getElementById('calc-t2').textContent = t2;
+            document.getElementById('calc-t1b').textContent = t1;
+            document.getElementById('calc-t2b').textContent = t2;
+            document.getElementById('calc-c1').textContent = c1.toFixed(2);
+            document.getElementById('calc-c2').textContent = c2.toFixed(2);
+            document.getElementById('calc-dc').textContent = (c1 - c2).toFixed(2);
+            document.getElementById('calc-dt').textContent = (t2 - t1);
+            document.getElementById('calc-vavg').textContent = vAvg.toFixed(4);
+
+            document.getElementById('calc-ttan').textContent = tTan;
+            document.getElementById('calc-ctan').textContent = cTan.toFixed(2);
+            document.getElementById('calc-vinst').textContent = vInst.toFixed(4);
+
+            document.getElementById('calc-c1-avg').textContent = c1.toFixed(2);
+            document.getElementById('calc-c2-avg').textContent = c2.toFixed(2);
+            document.getElementById('calc-cavg').textContent = cAvg.toFixed(3);
+            document.getElementById('calc-kapprox').textContent = kApprox.toFixed(4);
+            document.getElementById('calc-kdiff').textContent = diffPct < 0.1
+                ? '（真値 0.0200 と完全一致！）'
+                : `（真値 0.0200 との誤差: ${diffPct.toFixed(1)}%）`;
+
+            drawMainCanvas();
+        }
+
+        function setSymmetricInterval(dtWidth) {
+            const center = parseInt(document.getElementById('range-ttan').value, 10);
+            const half = Math.floor(dtWidth / 2);
+            let newT1 = Math.max(0, center - half);
+            let newT2 = Math.min(80, newT1 + dtWidth);
+            if (newT2 - newT1 < dtWidth) {
+                newT1 = Math.max(0, newT2 - dtWidth);
+            }
+            document.getElementById('range-t1').value = newT1;
+            document.getElementById('range-t2').value = newT2;
+            onTangentChange('init');
+        }
+
+        // モード②関数
+        function selectProblem(idx) {
+            currentProbIdx = idx;
+            for (let i = 0; i < 3; i++) {
+                const btn = document.getElementById('prob-btn-' + i);
+                btn.className = (i === idx)
+                    ? 'px-3 py-1.5 rounded-lg border border-emerald-600 bg-emerald-600 text-white text-xs font-bold shadow-sm transition'
+                    : 'px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-emerald-50 text-xs font-bold transition';
+            }
+
+            const p = PROBLEMS[idx];
+            document.getElementById('prob-reaction-title').innerHTML = p.title;
+            document.getElementById('prob-hint-box').innerHTML = p.hint;
+
+            const thead = document.getElementById('prob-table-head');
+            thead.innerHTML = '<tr>' + p.headers.map(h => `<th class="py-2.5 px-3 border border-slate-700">${h}</th>`).join('') + '</tr>';
+
+            const tbody = document.getElementById('prob-table-body');
+            tbody.innerHTML = p.rows.map(row =>
+                '<tr class="hover:bg-emerald-50/40">' +
+                row.map((cell, cIdx) => `<td class="py-2.5 px-3 border border-slate-200 ${cIdx === 0 ? 'font-sans font-bold bg-slate-50' : ''}">${cell}</td>`).join('') +
+                '</tr>'
+            ).join('');
+
+            setRevealStep(0);
+        }
+
+        function setRevealStep(step) {
+            revealStep = step;
+            document.getElementById('step-num-disp').textContent = step;
+            const p = PROBLEMS[currentProbIdx];
+            const texts = [p.step1, p.step2, p.step3];
+
+            for (let i = 1; i <= 3; i++) {
+                const card = document.getElementById('step-card-' + i);
+                const txt = document.getElementById('step-text-' + i);
+                if (i <= step) {
+                    card.classList.remove('opacity-50');
+                    card.classList.add('bg-white', 'shadow-sm', 'border-emerald-300');
+                    txt.innerHTML = texts[i - 1];
+                } else {
+                    card.classList.add('opacity-50');
+                    card.classList.remove('bg-white', 'shadow-sm', 'border-emerald-300');
+                    txt.textContent = '「次の解説ステップ」を押すと表示されます';
+                }
+            }
+        }
+
+        // グラフ描画
+        function drawMainCanvas() {
+            const rect = mainCanvas.parentElement.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+            if (w <= 0 || h <= 0) return;
+
+            ctx.clearRect(0, 0, w, h);
+
+            const padL = 52, padR = 24, padT = 26, padB = 38;
+            const pw = w - padL - padR;
+            const ph = h - padT - padB;
+
+            // グリッド
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 5; i++) {
+                const gy = padT + (ph * i) / 5;
+                ctx.beginPath();
+                ctx.moveTo(padL, gy);
+                ctx.lineTo(padL + pw, gy);
+                ctx.stroke();
+            }
+
+            // 軸線
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(padL, padT);
+            ctx.lineTo(padL, padT + ph);
+            ctx.lineTo(padL + pw, padT + ph);
+            ctx.stroke();
+
+            if (currentMode === 'tangent') {
+                const maxT = 80;
+                const maxC = 1.6;
+                const toX = (t) => padL + (t / maxT) * pw;
+                const toY = (c) => padT + ph - (c / maxC) * ph;
+
+                // 目盛りラベル
+                ctx.fillStyle = '#475569';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText('1.5', padL - 6, toY(1.5) + 4);
+                ctx.fillText('1.0', padL - 6, toY(1.0) + 4);
+                ctx.fillText('0.5', padL - 6, toY(0.5) + 4);
+                ctx.fillText('0', padL - 6, padT + ph + 4);
+                ctx.fillText('時間 t [s] (0 → 80)', padL + pw, h - 8);
+                ctx.textAlign = 'left';
+                ctx.fillText('[H₂O₂] [mol/L]', 6, 16);
+
+                // 1. 濃度減少曲線（1次反応: [H2O2] = 1.50 * exp(-0.02 * t)）
+                ctx.strokeStyle = '#059669';
+                ctx.lineWidth = 2.8;
+                ctx.beginPath();
+                for (let s = 0; s <= 80; s++) {
+                    const x = toX(s);
+                    const y = toY(getConcH2O2(s));
+                    if (s === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+
+                // 2. 平均の反応速度（P1, P2 を結ぶ青い破線＝割線）
+                const c1 = getConcH2O2(t1);
+                const c2 = getConcH2O2(t2);
+                const x1 = toX(t1), y1 = toY(c1);
+                const x2 = toX(t2), y2 = toY(c2);
+
+                ctx.save();
+                ctx.strokeStyle = '#2563eb';
+                ctx.setLineDash([5, 4]);
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+                ctx.restore();
+
+                // P1, P2 点
+                ctx.fillStyle = '#2563eb';
+                ctx.beginPath();
+                ctx.arc(x1, y1, 5, 0, Math.PI * 2);
+                ctx.arc(x2, y2, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`P₁(${t1}s)`, x1 + 6, y1 - 8);
+                ctx.fillText(`P₂(${t2}s)`, x2 + 6, y2 - 8);
+
+                // 3. 瞬間速度の接線（t = tTan）
+                const cTan = getConcH2O2(tTan);
+                const slope = -K_H2O2 * cTan; // dC/dt
+                const dtSpan = 18;
+                const ta = Math.max(0, tTan - dtSpan);
+                const tb = Math.min(maxT, tTan + dtSpan);
+                const ca = cTan + slope * (ta - tTan);
+                const cb = cTan + slope * (tb - tTan);
+
+                ctx.strokeStyle = '#e11d48';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.moveTo(toX(ta), toY(ca));
+                ctx.lineTo(toX(tb), toY(cb));
+                ctx.stroke();
+
+                const xt = toX(tTan), yt = toY(cTan);
+                ctx.fillStyle = '#e11d48';
+                ctx.beginPath();
+                ctx.arc(xt, yt, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+            } else if (currentMode === 'orders') {
+                // 0次・1次・2次反応の比較（t1/2 = 10 s 共通: k1 = 0.0693, v0 = 0.0693）
+                const maxT = 30;
+                const maxC = 1.1;
+                const k = 0.06931;
+                const tNow = parseFloat(document.getElementById('range-t3').value);
+                document.getElementById('disp-t3').textContent = tNow.toFixed(1);
+
+                const toX = (t) => padL + (t / maxT) * pw;
+                const toY = (c) => padT + ph - (c / maxC) * ph;
+
+                ctx.fillStyle = '#475569';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText('1.0', padL - 6, toY(1.0) + 4);
+                ctx.fillText('0.5', padL - 6, toY(0.5) + 4);
+                ctx.fillText('0.25', padL - 6, toY(0.25) + 4);
+                ctx.fillText('0', padL - 6, padT + ph + 4);
+                ctx.fillText('時間 t [s] (0 → 30)', padL + pw, h - 8);
+                ctx.textAlign = 'left';
+                ctx.fillText('濃度 [A] [mol/L]', 6, 16);
+
+                // 半減期 0.50 / 0.25 の水平ライン & 10s / 20s の縦ライン
+                ctx.save();
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.setLineDash([4, 4]);
+                [0.5, 0.25].forEach(val => {
+                    ctx.beginPath();
+                    ctx.moveTo(padL, toY(val));
+                    ctx.lineTo(padL + pw, toY(val));
+                    ctx.stroke();
+                });
+                [10, 20].forEach(sec => {
+                    ctx.beginPath();
+                    ctx.moveTo(toX(sec), padT);
+                    ctx.lineTo(toX(sec), padT + ph);
+                    ctx.stroke();
+                    ctx.fillStyle = '#64748b';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${sec}s`, toX(sec), padT + ph + 14);
+                });
+                ctx.restore();
+
+                const curves = [
+                    { fn: (t) => Math.max(0, 1.0 - k * t), color: '#64748b', label: '0次' },
+                    { fn: (t) => 1.0 * Math.exp(-k * t), color: '#059669', label: '1次' },
+                    { fn: (t) => 1.0 / (1.0 + k * t), color: '#2563eb', label: '2次' }
+                ];
+
+                curves.forEach(c => {
+                    ctx.strokeStyle = c.color;
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    for (let step = 0; step <= 60; step++) {
+                        const t = (maxT * step) / 60;
+                        const x = toX(t);
+                        const y = toY(c.fn(t));
+                        if (step === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+
+                    // 現在時刻の点と数値ラベル
+                    const curVal = c.fn(tNow);
+                    const px = toX(tNow);
+                    const py = toY(curVal);
+                    ctx.fillStyle = c.color;
+                    ctx.beginPath();
+                    ctx.arc(px, py, 4.8, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.font = 'bold 10px Inter, sans-serif';
+                    ctx.textAlign = px > padL + pw - 65 ? 'right' : 'left';
+                    const lx = px > padL + pw - 65 ? px - 8 : px + 8;
+                    ctx.fillText(`${c.label}: ${curVal.toFixed(2)}`, lx, py + 4);
+                });
+            }
+        }
+
+        window.onload = function() {
+            resizeCanvas();
+            onTangentChange('init');
+        };
+    </script>
+</body>
+</html>
