@@ -110,7 +110,7 @@
                             <div>
                                 <div class="flex items-center justify-between gap-2 mb-2">
                                     <span class="text-[11px] font-bold text-blue-700 bg-blue-100 border border-blue-200 px-2 py-0.5 rounded">実験シミュレーション</span>
-                                    <span class="text-[11px] font-mono text-slate-400">dumas.html</span>
+                                    <span class="text-[11px] font-mono text-slate-400">dumas_method_hexane.html</span>
                                 </div>
                                 <h4 class="text-base sm:text-lg font-bold text-slate-900 mb-1.5">
                                     デュマ法による分子量の測定（ヘキサン）
@@ -121,10 +121,10 @@
                             </div>
 
                             <div class="pt-3 border-t border-blue-100 flex items-center gap-2">
-                                <a href="dumas.html" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2.5 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+                                <a href="dumas_method_hexane.html" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2.5 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
                                     教材を開く ↗
                                 </a>
-                                <button onclick="copySimUrl('dumas.html', this)" class="py-2.5 px-3 rounded-lg bg-white hover:bg-blue-50 text-slate-700 border border-slate-300 font-bold text-xs transition whitespace-nowrap">
+                                <button onclick="copySimUrl('dumas_method_hexane.html', this)" class="py-2.5 px-3 rounded-lg bg-white hover:bg-blue-50 text-slate-700 border border-slate-300 font-bold text-xs transition whitespace-nowrap">
                                     🔗 URLコピー
                                 </button>
                             </div>
@@ -157,25 +157,47 @@
                     </div>
                 </div>
 
-                <!-- 第3節：固体の構造（インディゴ） -->
+                <!-- 第3節：固体の構造（インディゴ・教材実装済み） -->
                 <div class="bg-white/95 rounded-xl border-l-4 border-l-indigo-500 border border-slate-200 p-4 sm:p-5 shadow-sm">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                         <div class="flex items-center gap-2.5">
-                            <span class="bg-indigo-100 text-indigo-800 text-xs font-extrabold px-2.5 py-1 rounded-md">第3節</span>
+                            <span class="bg-indigo-600 text-white text-xs font-extrabold px-2.5 py-1 rounded-md">第3節</span>
                             <h3 class="text-base sm:text-lg font-bold text-slate-900">固体の構造</h3>
                         </div>
                         <div class="flex flex-wrap gap-1.5 text-[11px] font-medium text-indigo-800">
                             <span class="bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded">1. 化学結合と結晶の種類</span>
-                            <span class="bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded">2. 金属結晶</span>
+                            <span class="bg-indigo-100 border border-indigo-300 font-bold px-2 py-0.5 rounded">2. 金属結晶</span>
                             <span class="bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded">3. イオン結晶</span>
                             <span class="bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded">4. 共有結合の結晶</span>
                             <span class="bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded">5. 分子結晶</span>
                             <span class="bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded">6. 非晶質</span>
                         </div>
                     </div>
-                    <div class="bg-indigo-50/50 border border-dashed border-indigo-200 rounded-lg px-4 py-3 text-xs text-slate-500 flex items-center justify-between">
-                        <span>この単元のシミュレーション教材は現在準備中です。</span>
-                        <span class="text-[11px] font-bold text-indigo-600 bg-white px-2 py-0.5 rounded border border-indigo-200">Coming Soon</span>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- 教材カード：金属結晶の構造（3Dモデル） -->
+                        <article class="bg-indigo-50/30 rounded-xl border border-indigo-200/80 p-4 shadow-sm card-hover hover:border-indigo-400 flex flex-col justify-between space-y-4">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="text-[11px] font-bold text-indigo-700 bg-indigo-100 border border-indigo-200 px-2 py-0.5 rounded">3D結晶モデル</span>
+                                    <span class="text-[11px] font-mono text-slate-400">metal_crystal_structures.html</span>
+                                </div>
+                                <h4 class="text-base sm:text-lg font-bold text-slate-900 mb-1.5">
+                                    金属結晶の構造（体心立方・面心立方・六方最密）
+                                </h4>
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                    3種類の金属結晶を3Dで自由に回転して観察。配位数ハイライト表示・単位格子切断・対角線補助線・原子サイズ切替で直感的に理解できます。
+                                </p>
+                            </div>
+
+                            <div class="pt-3 border-t border-indigo-100 flex items-center gap-2">
+                                <a href="metal_crystal_structures.html" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2.5 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+                                    教材を開く ↗
+                                </a>
+                                <button onclick="copySimUrl('metal_crystal_structures.html', this)" class="py-2.5 px-3 rounded-lg bg-white hover:bg-indigo-50 text-slate-700 border border-slate-300 font-bold text-xs transition whitespace-nowrap">
+                                    🔗 URLコピー
+                                </button>
+                            </div>
+                        </article>
                     </div>
                 </div>
 
@@ -202,7 +224,7 @@
         </section>
 
         <!-- =========================================================
-             第Ⅱ章　物質の変化と平衡（エネルギー・反応・平衡系）
+             第Ⅱ章　物質の変化と平衡（エメラルド／グリーン基調）
              ========================================================= -->
         <section id="chapter-2" class="space-y-5 scroll-mt-24">
             <!-- 章タイトルバナー -->
@@ -210,43 +232,24 @@
                 <div class="flex items-center gap-3">
                     <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">第Ⅱ章　物質の変化と平衡</h2>
                 </div>
-                <span class="text-xs font-semibold text-emerald-100">全5節｜熱化学・電池電気分解・反応速度・化学平衡・電離平衡</span>
+                <span class="text-xs font-semibold text-emerald-100">全5節｜熱化学・電池/電気分解・反応速度・化学平衡・電離平衡</span>
             </div>
 
-            <!-- 第Ⅱ章の5つの節 -->
             <div class="space-y-4">
 
-                <!-- 第1節：化学反応と熱・光（オレンジ／アンバー） -->
-                <div class="bg-white/95 rounded-xl border-l-4 border-l-orange-500 border border-slate-200 p-4 sm:p-5 shadow-sm">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <div class="flex items-center gap-2.5">
-                            <span class="bg-orange-100 text-orange-800 text-xs font-extrabold px-2.5 py-1 rounded-md">第1節</span>
-                            <h3 class="text-base sm:text-lg font-bold text-slate-900">化学反応と熱・光</h3>
-                        </div>
-                        <div class="flex flex-wrap gap-1.5 text-[11px] font-medium text-orange-800">
-                            <span class="bg-orange-50 border border-orange-200 px-2 py-0.5 rounded">1. エンタルピー変化</span>
-                            <span class="bg-orange-50 border border-orange-200 px-2 py-0.5 rounded">2. ヘスの法則</span>
-                            <span class="bg-orange-50 border border-orange-200 px-2 py-0.5 rounded">3. 結合エネルギー</span>
-                            <span class="bg-orange-50 border border-orange-200 px-2 py-0.5 rounded">4. 化学反応と光</span>
-                            <span class="bg-orange-50 border border-orange-200 px-2 py-0.5 rounded">5. エントロピー</span>
-                        </div>
-                    </div>
-                    <div class="bg-orange-50/50 border border-dashed border-orange-200 rounded-lg px-4 py-3 text-xs text-slate-500 flex items-center justify-between">
-                        <span>この単元のシミュレーション教材は現在準備中です。</span>
-                        <span class="text-[11px] font-bold text-orange-600 bg-white px-2 py-0.5 rounded border border-orange-200">Coming Soon</span>
-                    </div>
-                </div>
-
-                <!-- 第2節：電池・電気分解（アンバー／イエロー） -->
+                <!-- 第1節：化学反応と熱・光（アンバー） -->
                 <div class="bg-white/95 rounded-xl border-l-4 border-l-amber-500 border border-slate-200 p-4 sm:p-5 shadow-sm">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                         <div class="flex items-center gap-2.5">
-                            <span class="bg-amber-100 text-amber-800 text-xs font-extrabold px-2.5 py-1 rounded-md">第2節</span>
-                            <h3 class="text-base sm:text-lg font-bold text-slate-900">電池・電気分解</h3>
+                            <span class="bg-amber-100 text-amber-800 text-xs font-extrabold px-2.5 py-1 rounded-md">第1節</span>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900">化学反応と熱・光</h3>
                         </div>
                         <div class="flex flex-wrap gap-1.5 text-[11px] font-medium text-amber-800">
-                            <span class="bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">1. 電池</span>
-                            <span class="bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">2. 電気分解</span>
+                            <span class="bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">1. エンタルピー変化</span>
+                            <span class="bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">2. ヘスの法則</span>
+                            <span class="bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">3. 結合エネルギー</span>
+                            <span class="bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">4. 化学反応と光</span>
+                            <span class="bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">5. エントロピー</span>
                         </div>
                     </div>
                     <div class="bg-amber-50/50 border border-dashed border-amber-200 rounded-lg px-4 py-3 text-xs text-slate-500 flex items-center justify-between">
@@ -255,7 +258,25 @@
                     </div>
                 </div>
 
-                <!-- 第3節：化学反応の速さ（エメラルド・教材実装済み） -->
+                <!-- 第2節：電池・電気分解（ティール） -->
+                <div class="bg-white/95 rounded-xl border-l-4 border-l-teal-500 border border-slate-200 p-4 sm:p-5 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-teal-100 text-teal-800 text-xs font-extrabold px-2.5 py-1 rounded-md">第2節</span>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900">電池・電気分解</h3>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 text-[11px] font-medium text-teal-800">
+                            <span class="bg-teal-50 border border-teal-200 px-2 py-0.5 rounded">1. 電池</span>
+                            <span class="bg-teal-50 border border-teal-200 px-2 py-0.5 rounded">2. 電気分解</span>
+                        </div>
+                    </div>
+                    <div class="bg-teal-50/50 border border-dashed border-teal-200 rounded-lg px-4 py-3 text-xs text-slate-500 flex items-center justify-between">
+                        <span>この単元のシミュレーション教材は現在準備中です。</span>
+                        <span class="text-[11px] font-bold text-teal-600 bg-white px-2 py-0.5 rounded border border-teal-200">Coming Soon</span>
+                    </div>
+                </div>
+
+                <!-- 第3節：化学反応の速さ（エメラルド・教材3件実装済み） -->
                 <div class="bg-white rounded-xl border-l-4 border-l-emerald-600 border border-emerald-200 p-4 sm:p-5 shadow-sm">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                         <div class="flex items-center gap-2.5">
@@ -267,28 +288,28 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <!-- 教材カード：反応速度と濃度 -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- 教材カード：化学反応の速さと濃度 -->
                         <article class="bg-emerald-50/30 rounded-xl border border-emerald-200/80 p-4 shadow-sm card-hover hover:border-emerald-400 flex flex-col justify-between space-y-4">
                             <div>
                                 <div class="flex items-center justify-between gap-2 mb-2">
-                                    <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded">分子衝突＆グラフ</span>
-                                    <span class="text-[11px] font-mono text-slate-400">reaction_rate.html</span>
+                                    <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded">粒子衝突＆グラフ</span>
+                                    <span class="text-[11px] font-mono text-slate-400 truncate max-w-[120px]">reaction_rate_concentration.html</span>
                                 </div>
-                                <h4 class="text-base sm:text-lg font-bold text-slate-900 mb-1.5">
-                                    化学反応の速さと濃度（一次・二次反応＆並列比較）
+                                <h4 class="text-base font-bold text-slate-900 mb-1.5">
+                                    化学反応の速さと濃度
                                 </h4>
-                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                                    H₂ + I₂ → 2HI の二次反応、H₂O₂ 分解の一次反応、および濃度比 1 : 2 : 4 における有効衝突回数の同時比較シミュレーションを搭載。
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    二次反応（H₂+I₂）・一次反応（H₂O₂分解）・教科書図7の3容器並列比較（1倍 vs 2倍 vs 4倍）を粒子運動とグラフで同時比較。
                                 </p>
                             </div>
 
                             <div class="pt-3 border-t border-emerald-100 flex items-center gap-2">
-                                <a href="reaction_rate.html" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2.5 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+                                <a href="reaction_rate_concentration.html" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition">
                                     教材を開く ↗
                                 </a>
-                                <button onclick="copySimUrl('reaction_rate.html', this)" class="py-2.5 px-3 rounded-lg bg-white hover:bg-emerald-50 text-slate-700 border border-slate-300 font-bold text-xs transition whitespace-nowrap">
-                                    🔗 URLコピー
+                                <button onclick="copySimUrl('reaction_rate_concentration.html', this)" class="py-2 px-2.5 rounded-lg bg-white hover:bg-emerald-50 text-slate-700 border border-slate-300 font-bold text-xs transition whitespace-nowrap">
+                                    🔗 URL
                                 </button>
                             </div>
                         </article>
@@ -297,23 +318,48 @@
                         <article class="bg-emerald-50/30 rounded-xl border border-emerald-200/80 p-4 shadow-sm card-hover hover:border-emerald-400 flex flex-col justify-between space-y-4">
                             <div>
                                 <div class="flex items-center justify-between gap-2 mb-2">
-                                    <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded">エネルギー図＆分布</span>
-                                    <span class="text-[11px] font-mono text-slate-400">activation_energy.html</span>
+                                    <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded">エネルギー分布</span>
+                                    <span class="text-[11px] font-mono text-slate-400 truncate max-w-[120px]">activation_energy.html</span>
                                 </div>
-                                <h4 class="text-base sm:text-lg font-bold text-slate-900 mb-1.5">
-                                    温度・触媒と活性化エネルギー（反応経路と分布）
+                                <h4 class="text-base font-bold text-slate-900 mb-1.5">
+                                    温度・触媒と活性化エネルギー
                                 </h4>
-                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                                    温度上昇による有効分子割合（マクスウェル-ボルツマン分布）の急増と、触媒添加による活性化エネルギー Eₐ の低下（ΔH 不変）を視覚化。
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    マクスウェル-ボルツマン分布で「10K上げると有効分子が約2倍」になる理由や、触媒による反応経路と ΔH 不変の原理を視覚化。
                                 </p>
                             </div>
 
                             <div class="pt-3 border-t border-emerald-100 flex items-center gap-2">
-                                <a href="activation_energy.html" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2.5 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+                                <a href="activation_energy.html" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition">
                                     教材を開く ↗
                                 </a>
-                                <button onclick="copySimUrl('activation_energy.html', this)" class="py-2.5 px-3 rounded-lg bg-white hover:bg-emerald-50 text-slate-700 border border-slate-300 font-bold text-xs transition whitespace-nowrap">
-                                    🔗 URLコピー
+                                <button onclick="copySimUrl('activation_energy.html', this)" class="py-2 px-2.5 rounded-lg bg-white hover:bg-emerald-50 text-slate-700 border border-slate-300 font-bold text-xs transition whitespace-nowrap">
+                                    🔗 URL
+                                </button>
+                            </div>
+                        </article>
+
+                        <!-- 教材カード：平均・瞬間の反応速度と反応速度式の決定 -->
+                        <article class="bg-emerald-50/30 rounded-xl border border-emerald-200/80 p-4 shadow-sm card-hover hover:border-emerald-400 flex flex-col justify-between space-y-4">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded">割線・接線＆演習</span>
+                                    <span class="text-[11px] font-mono text-slate-400 truncate max-w-[120px]">rate_law_experiment.html</span>
+                                </div>
+                                <h4 class="text-base font-bold text-slate-900 mb-1.5">
+                                    平均・瞬間の反応速度と反応速度式の決定
+                                </h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Δt→0 で割線が接線に重なるアニメーション、初期速度法の例題3問（ステップ解説付）、0次・1次・2次反応の半減期比較を搭載。
+                                </p>
+                            </div>
+
+                            <div class="pt-3 border-t border-emerald-100 flex items-center gap-2">
+                                <a href="rate_law_experiment.html" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition">
+                                    教材を開く ↗
+                                </a>
+                                <button onclick="copySimUrl('rate_law_experiment.html', this)" class="py-2 px-2.5 rounded-lg bg-white hover:bg-emerald-50 text-slate-700 border border-slate-300 font-bold text-xs transition whitespace-nowrap">
+                                    🔗 URL
                                 </button>
                             </div>
                         </article>
