@@ -349,59 +349,6 @@
             </div>
         </section>
 
-        <!-- 3. 教科書準拠の解説・重要ポイント整理 -->
-        <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6">
-            <h2 class="text-base sm:text-lg font-bold text-slate-900 border-b border-slate-200 pb-2.5 mb-4">
-                📖 理想気体と実在気体の違い・ファンデルワールスの状態方程式の要点
-            </h2>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-700 leading-relaxed">
-                <!-- 左側：2つの補正の意味 -->
-                <div class="space-y-3">
-                    <div class="bg-sky-50/70 border border-sky-200 rounded-lg p-3.5">
-                        <div class="font-bold text-sky-950 mb-1">1. なぜ「V − nb」と引くのか？（分子自身の体積の補正）</div>
-                        <p class="text-xs sm:text-sm">
-                            実在気体の分子には有限の大きさがあるため、容器の容積 <span class="chem-inline"><i>V</i></span> すべてを自由に飛び回れるわけではありません。物質量 <span class="chem-inline"><i>n</i></span> [mol] の分子が占有して他の分子が侵入できない体積（排除体積）を <span class="chem-inline"><i>nb</i></span> とすると、実際に分子が自由に運動できる空間の体積は <span class="chem-inline"><i>V</i> &minus; <i>nb</i></span> になります。
-                        </p>
-                    </div>
-
-                    <div class="bg-rose-50/70 border border-rose-200 rounded-lg p-3.5">
-                        <div class="font-bold text-rose-950 mb-1">2. なぜ「P + an²/V²」と足すのか？（分子間力の補正）</div>
-                        <p class="text-xs sm:text-sm">
-                            容器の壁に衝突する直前の分子は、内側にいる他の分子から<strong>分子間力（引力）</strong>で後ろ向きに引っ張られます。そのため実測圧力 <span class="chem-inline"><i>P</i></span> は、分子間力がない理想的な圧力より小さくなります。この減少分は「壁に衝突する分子の密度（<span class="chem-inline"><i>n</i>/<i>V</i></span>）」と「それを後ろから引く分子の密度（<span class="chem-inline"><i>n</i>/<i>V</i></span>）」の積、すなわち <span class="chem-inline">(<i>n</i>/<i>V</i>)<sup>2</sup> = <i>n</i><sup>2</sup>/<i>V</i><sup>2</sup></span> に比例するため、<span class="chem-inline"><i>P</i> + <i>an</i><sup>2</sup>/<i>V</i><sup>2</sup></span> と補正します。
-                        </p>
-                    </div>
-                </div>
-
-                <!-- 右側：入試・定期考査の頻出ポイント -->
-                <div class="bg-amber-50/60 border border-amber-200 rounded-lg p-3.5 sm:p-4 space-y-2.5">
-                    <div class="font-bold text-amber-950 border-b border-amber-200/80 pb-1.5">
-                        💡 定期考査・大学入試の頻出チェックポイント
-                    </div>
-                    <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700">
-                        <li class="flex items-start gap-2">
-                            <span class="text-amber-600 font-bold shrink-0">●</span>
-                            <div>
-                                <strong class="text-slate-900">実在気体が理想気体に近づく条件：</strong><strong>「高温」</strong>かつ<strong>「低圧」</strong>のときです。低圧では分子どうしの距離が離れて分子自身の体積や分子間力が無視でき、高温では熱運動のエネルギーが分子間力よりも圧倒的に大きくなるためです。
-                            </div>
-                        </li>
-                        <li class="flex items-start gap-2">
-                            <span class="text-amber-600 font-bold shrink-0">●</span>
-                            <div>
-                                <strong class="text-slate-900">なぜ <span class="chem-inline">H<sub>2</sub></span> や <span class="chem-inline">He</span> は室温で常に <span class="chem-inline"><i>Z</i> &gt; 1</span> なのか？：</strong><span class="chem-inline">H<sub>2</sub></span> や <span class="chem-inline">He</span> は分子量が小さく無極性のため分子間力（定数 <span class="chem-inline"><i>a</i></span>）が極めて小さく、室温（約300 K）では最初から分子自身の体積（定数 <span class="chem-inline"><i>b</i></span>）の影響が上回るため、<span class="chem-inline"><i>PV</i>/<i>nRT</i> &gt; 1</span> となります。
-                            </div>
-                        </li>
-                        <li class="flex items-start gap-2">
-                            <span class="text-amber-600 font-bold shrink-0">●</span>
-                            <div>
-                                <strong class="text-slate-900">極性分子や分子量の大きい気体の特徴：</strong><span class="chem-inline">NH<sub>3</sub></span>（水素結合）や <span class="chem-inline">CO<sub>2</sub></span>（分子量が大きい）は分子間力 <span class="chem-inline"><i>a</i></span> が大きいため、中程度の圧力（10〜20 MPa付近）で <span class="chem-inline"><i>PV</i>/<i>nRT</i></span> が <span class="chem-inline">1</span> より大きく下回ります（グラフが大きく下に凸になる）。
-                            </div>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-
     </main>
 
     <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400 tracking-wide">
