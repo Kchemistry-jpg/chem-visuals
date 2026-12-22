@@ -841,33 +841,73 @@
             graphCtx.fillText('時間 t [s]', padL + pw, h - 6);
 
             if (scenario === 'compare3') {
-                // 3条件比較グラフ（累積衝突回数の傾き比較）
-                const maxY = 140;
+                // 3条件比較グラフ（衝突数-t は累積衝突回数、v-t は時間あたりの衝突速度）
+                const isRate = (graphMode === 'rate');
+                // データと理論値に合わせてY軸の上限を自動調整（頭打ち防止）
+                let maxY = isRate ? 12 : 140;
+                history.forEach(pt => {
+                    if (isRate && pt.t < 0.2) return;
+                    const vA = isRate ? (pt.cA / Math.max(pt.t, 0.2)) : pt.cA;
+                    const vB = isRate ? (pt.cB / Math.max(pt.t, 0.2)) : pt.cB;
+                    const vC = isRate ? (pt.cC / Math.max(pt.t, 0.2)) : pt.cC;
+                    const localMax = Math.max(vA, vB, vC);
+                    if (localMax * 1.15 > maxY) {
+                        maxY = Math.ceil((localMax * 1.15) / (isRate ? 2 : 20)) * (isRate ? 2 : 20);
+                    }
+                });
+
                 graphCtx.textAlign = 'left';
-                graphCtx.fillText('累積衝突回数', 4, 14);
+                graphCtx.fillText(isRate ? '衝突頻度 v [回/s]' : '累積衝突回数 [回]', 4, 14);
+                graphCtx.textAlign = 'right';
+                graphCtx.fillText(maxY.toString(), padL - 6, padT + 4);
+                graphCtx.fillText('0', padL - 6, padT + ph + 4);
 
                 const series = [
-                    { key: 'cA', color: '#64748b', label: '(a) 1倍' },
-                    { key: 'cB', color: '#2563eb', label: '(b) 2倍' },
-                    { key: 'cC', color: '#dc2626', label: '(c) 4倍' }
+                    { key: 'cA', color: '#64748b', label: '(a) 1倍', theoryRate: 1.5 },
+                    { key: 'cB', color: '#2563eb', label: '(b) 2倍', theoryRate: 3.0 },
+                    { key: 'cC', color: '#dc2626', label: '(c) 4倍', theoryRate: 6.0 }
                 ];
+
+                // 理論比（1 : 2 : 4）の破線ガイド
+                series.forEach(s => {
+                    graphCtx.save();
+                    graphCtx.strokeStyle = s.color + '55';
+                    graphCtx.setLineDash([4, 4]);
+                    graphCtx.lineWidth = 1.5;
+                    graphCtx.beginPath();
+                    if (isRate) {
+                        const yTh = padT + ph - (Math.min(s.theoryRate, maxY) / maxY) * ph;
+                        graphCtx.moveTo(padL, yTh);
+                        graphCtx.lineTo(padL + pw, yTh);
+                    } else {
+                        graphCtx.moveTo(padL, padT + ph);
+                        const yEnd = padT + ph - (Math.min(s.theoryRate * MAX_TIME, maxY) / maxY) * ph;
+                        graphCtx.lineTo(padL + pw, yEnd);
+                    }
+                    graphCtx.stroke();
+                    graphCtx.restore();
+                });
 
                 series.forEach(s => {
                     if (history.length > 0) {
                         graphCtx.strokeStyle = s.color;
                         graphCtx.lineWidth = 2.2;
                         graphCtx.beginPath();
+                        let started = false;
                         history.forEach((pt, idx) => {
+                            if (isRate && pt.t < 0.2) return; // 開始直後のゼロ割り・ブレを回避
+                            const rawVal = isRate ? (pt[s.key] / Math.max(pt.t, 0.2)) : pt[s.key];
                             const x = padL + (pt.t / MAX_TIME) * pw;
-                            const y = padT + ph - (Math.min(pt[s.key], maxY) / maxY) * ph;
-                            if (idx === 0) graphCtx.moveTo(x, y);
+                            const y = padT + ph - (Math.min(rawVal, maxY) / maxY) * ph;
+                            if (!started) { graphCtx.moveTo(x, y); started = true; }
                             else graphCtx.lineTo(x, y);
                         });
-                        graphCtx.stroke();
+                        if (started) graphCtx.stroke();
 
                         const last = history[history.length - 1];
+                        const lastVal = isRate ? (last.t < 0.2 ? 0 : last[s.key] / last.t) : last[s.key];
                         const lx = padL + (last.t / MAX_TIME) * pw;
-                        const ly = padT + ph - (Math.min(last[s.key], maxY) / maxY) * ph;
+                        const ly = padT + ph - (Math.min(lastVal, maxY) / maxY) * ph;
                         graphCtx.fillStyle = s.color;
                         graphCtx.beginPath();
                         graphCtx.arc(lx, ly, 4.5, 0, Math.PI * 2);
